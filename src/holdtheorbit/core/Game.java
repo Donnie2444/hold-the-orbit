@@ -1,5 +1,7 @@
 package holdtheorbit.core;
 
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import javax.swing.JFrame;
 
@@ -26,12 +28,21 @@ public class Game {
         sound.playMusicLoop("resources/sounds/music.wav");
         sound.setVolume(0.7f);
 
-        panel = new GamePanel(WIDTH, HEIGHT, screens);
+        // Shrink the window if the screen is too small for 1280 x 720 (for
+        // example a laptop with 125-150 % scaling, or WSL). Room is left for
+        // the title bar so the whole game stays visible.
+        Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment()
+                                              .getMaximumWindowBounds();
+        double fit = Math.min(1.0, Math.min((usable.width - 20) / (double) WIDTH,
+                                            (usable.height - 60) / (double) HEIGHT));
+        int windowWidth = (int) (WIDTH * fit);
+        int windowHeight = (int) (HEIGHT * fit);
+        panel = new GamePanel(WIDTH, HEIGHT, windowWidth, windowHeight, screens);
         loop = new GameLoop(panel, TARGET_FPS);
 
         frame = new JFrame("Hold the Orbit");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setResizable(false);
+        frame.setResizable(true);
         frame.add(panel);
         frame.pack();
         frame.setLocationRelativeTo(null);
