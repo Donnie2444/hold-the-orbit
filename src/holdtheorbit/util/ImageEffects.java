@@ -1,0 +1,39 @@
+package holdtheorbit.util;
+
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+
+public final class ImageEffects {
+
+    private ImageEffects() {
+    }
+
+    public static BufferedImage tint(BufferedImage source, Color color) {
+        int w = source.getWidth();
+        int h = source.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int argb = source.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                int r = (argb >> 16) & 0xFF;
+                int g = (argb >> 8) & 0xFF;
+                int b = argb & 0xFF;
+                int gray = (r * 3 + g * 6 + b) / 10;
+                int nr = Math.min(255, gray * color.getRed() / 160);
+                int ng = Math.min(255, gray * color.getGreen() / 160);
+                int nb = Math.min(255, gray * color.getBlue() / 160);
+                out.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+            }
+        }
+        return out;
+    }
+
+    public static BufferedImage[] tint(BufferedImage[] frames, Color color) {
+        BufferedImage[] out = new BufferedImage[frames.length];
+        for (int i = 0; i < frames.length; i++) {
+            out[i] = tint(frames[i], color);
+        }
+        return out;
+    }
+}

@@ -16,7 +16,9 @@ public class StandardWave extends Wave {
         double x = spawnX();
         double y = randomY();
         double speed = rollSpeed();
-        if (rollArmored()) {
+        if (rollKamikaze()) {
+            return factory().createKamikaze(x, y, speed);
+        } else if (rollArmored()) {
             return factory().createArmored(x, y, speed);
         } else {
             return factory().createStandard(x, y, speed);

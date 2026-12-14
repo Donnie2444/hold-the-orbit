@@ -69,6 +69,10 @@ public abstract class Wave {
         return random.nextDouble() < params.getArmoredChance();
     }
 
+    protected boolean rollKamikaze() {
+        return random.nextDouble() < params.getKamikazeChance();
+    }
+
     protected EnemyFactory factory() {
         return factory;
     }

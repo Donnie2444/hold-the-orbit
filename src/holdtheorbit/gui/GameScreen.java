@@ -14,6 +14,7 @@ import holdtheorbit.components.StandardWeapon;
 import holdtheorbit.components.Weapon;
 import holdtheorbit.core.InputHandler;
 import holdtheorbit.entities.Alien;
+import holdtheorbit.entities.Earth;
 import holdtheorbit.entities.EnemyProjectile;
 import holdtheorbit.entities.PlayerProjectile;
 import holdtheorbit.entities.PowerUp;
@@ -25,12 +26,14 @@ import holdtheorbit.rules.RuleEngine;
 import holdtheorbit.score.HighScoreStore;
 import holdtheorbit.score.ScoreEntry;
 import holdtheorbit.upgrades.FreezeUpgrade;
+import holdtheorbit.upgrades.PiercingUpgrade;
 import holdtheorbit.upgrades.ShieldUpgrade;
 import holdtheorbit.upgrades.Upgrade;
 import holdtheorbit.upgrades.UpgradeContext;
 import holdtheorbit.upgrades.WeaponUpgrade;
 import holdtheorbit.util.Animation;
 import holdtheorbit.util.EntityManager;
+import holdtheorbit.util.ImageEffects;
 import holdtheorbit.util.ResourceLoader;
 import holdtheorbit.waves.EnemyFactory;
 import holdtheorbit.waves.WaveManager;
@@ -39,6 +42,7 @@ public class GameScreen extends Screen {
 
     private static final int EARTH_LINE = 20;
     private static final int PLAYER_HEALTH = 5;
+    private static final int EARTH_HEALTH = 5;
     private static final String SCORE_FILE = "resources/highscores.txt";
 
     private final int width;
@@ -56,10 +60,12 @@ public class GameScreen extends Screen {
     private final EntityManager<PowerUp> powerUps;
     private final WaveManager waveManager;
     private final GameContext ruleContext;
+    private final Earth earth;
 
     private final BufferedImage shieldIcon;
     private final BufferedImage freezeIcon;
     private final BufferedImage weaponIcon;
+    private final BufferedImage piercingIcon;
     private final Random random = new Random();
 
     private boolean gameOver;
@@ -125,21 +131,24 @@ public class GameScreen extends Screen {
         BufferedImage[] bossFrames     = ResourceLoader.loadFrames("boss", 4);
         BufferedImage[] miniFrames     = ResourceLoader.loadFrames("mini", 4);
         BufferedImage[] enemyBolt      = ResourceLoader.loadFrames("proj_enemy", 3);
+        BufferedImage[] kamikazeFrames = ImageEffects.tint(standardFrames, new Color(255, 120, 60));
 
         this.aliens = new EntityManager<>();
         EnemyFactory enemyFactory = new EnemyFactory(
             standardFrames, armoredIntact, armoredDamaged, bossFrames, miniFrames,
-            enemyBolt, 120, 72, EARTH_LINE, width, height);
+            enemyBolt, 120, 72, EARTH_LINE, kamikazeFrames, player, width, height);
         this.waveManager = new WaveManager(enemyFactory, width, height);
 
         this.shieldIcon = ResourceLoader.loadImage("resources/sprites/shield_icon.png");
         this.freezeIcon = ResourceLoader.loadImage("resources/sprites/freeze_icon.png");
         this.weaponIcon = ResourceLoader.loadImage("resources/sprites/weapon_icon.png");
+        this.piercingIcon = ImageEffects.tint(weaponIcon, new Color(255, 90, 220));
         this.powerUps = new EntityManager<>();
 
         UpgradeContext upgradeContext = new UpgradeContext(player, aliens);
         player.setUpgradeContext(upgradeContext);
         this.ruleContext = new GameContext(player, aliens);
+        this.earth = new Earth(EARTH_HEALTH);
 
         int cx = width / 2 - 130;
         this.resumeButton            = new Button(cx, 300, 260, 52, "RESUME");
@@ -240,17 +249,21 @@ public class GameScreen extends Screen {
             ruleEngine.evaluateAll(state, ruleContext);
             honorBossRequest();
         }
+        ruleContext.tick();
 
         if (streakThreshold > 0 && killStreak >= streakThreshold) {
             killStreak = 0;
         }
 
         for (Alien alien : aliens.getEntities()) {
-            if (alien.hasReachedEarth()) {
+            if (alien.isAlive() && alien.hasReachedEarth()) {
+                earth.takeHit(1);
+                alien.crashIntoEarth();
                 killStreak = 0;
-                triggerGameOver();
-                break;
             }
+        }
+        if (earth.isDestroyed()) {
+            triggerGameOver();
         }
     }
 
@@ -299,15 +312,17 @@ public class GameScreen extends Screen {
     }
 
     private PowerUp makeRandomPickup(double x, double y) {
-        int roll = random.nextInt(3);
+        int roll = random.nextInt(4);
         Upgrade upgrade;
         BufferedImage icon;
         if (roll == 0) {
             upgrade = new ShieldUpgrade(); icon = shieldIcon;
         } else if (roll == 1) {
             upgrade = new FreezeUpgrade(); icon = freezeIcon;
-        } else {
+        } else if (roll == 2) {
             upgrade = new WeaponUpgrade(); icon = weaponIcon;
+        } else {
+            upgrade = new PiercingUpgrade(); icon = piercingIcon;
         }
         return new PowerUp(x, y, 48, icon, upgrade, 2.0);
     }
@@ -461,6 +476,18 @@ public class GameScreen extends Screen {
         g.setColor(Color.WHITE);
         g.drawRect(barX, barY, barW, barH);
 
+        int earthY = barY + 26;
+        g.setColor(Color.DARK_GRAY);
+        g.fillRect(barX, earthY, barW, barH);
+        double earthRatio = (double) earth.getHealth() / earth.getMaxHealth();
+        g.setColor(earthRatio > 0.4 ? new Color(80, 170, 255) : Color.ORANGE);
+        g.fillRect(barX, earthY, (int) (barW * earthRatio), barH);
+        g.setColor(Color.WHITE);
+        g.drawRect(barX, earthY, barW, barH);
+        g.setFont(new Font("Consolas", Font.BOLD, 14));
+        g.drawString("SHIP", barX + barW + 10, barY + 13);
+        g.drawString("EARTH", barX + barW + 10, earthY + 13);
+
         g.setFont(new Font("Consolas", Font.PLAIN, 14));
         g.setColor(Color.LIGHT_GRAY);
         g.drawString("P = pause", width - 110, 28);
@@ -470,7 +497,7 @@ public class GameScreen extends Screen {
             g.setColor(Color.YELLOW);
             g.setFont(new Font("Consolas", Font.BOLD, 18));
             int secs = up.getRemainingFrames() / 60 + 1;
-            g.drawString(up.getLabel() + "  " + secs + "s", 20, 145);
+            g.drawString(up.getLabel() + "  " + secs + "s", 20, 172);
         }
     }
 }

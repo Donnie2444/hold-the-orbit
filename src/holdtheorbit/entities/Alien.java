@@ -139,6 +139,10 @@ public abstract class Alien extends Entity implements Movable, Destructible, Sho
     }
 
     public boolean hasReachedEarth() { return reachedEarth; }
+
+    public void crashIntoEarth() {
+        setAlive(false);
+    }
     protected double getHealthRatio() { return (double) health / maxHealth; }
     protected double getSpeedValue() { return speed; }
     protected int getScreenRight() { return screenRight; }

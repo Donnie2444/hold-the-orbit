@@ -5,6 +5,8 @@ import java.awt.image.BufferedImage;
 import holdtheorbit.entities.Alien;
 import holdtheorbit.entities.ArmoredAlien;
 import holdtheorbit.entities.BossAlien;
+import holdtheorbit.entities.Entity;
+import holdtheorbit.entities.KamikazeAlien;
 import holdtheorbit.entities.MiniAlien;
 import holdtheorbit.entities.StandardAlien;
 import holdtheorbit.interfaces.MiniFactory;
@@ -23,6 +25,8 @@ public class EnemyFactory {
     private final int earthLine;
     private final int screenHeight;
     private final int screenWidth;
+    private final BufferedImage[] kamikazeFrames;
+    private final Entity target;
 
     public EnemyFactory(BufferedImage[] standardFrames,
                         BufferedImage[] armoredIntact,
@@ -31,6 +35,7 @@ public class EnemyFactory {
                         BufferedImage[] miniFrames,
                         BufferedImage[] enemyBoltFrames,
                         int width, int height, int earthLine,
+                        BufferedImage[] kamikazeFrames, Entity target,
                         int screenWidth, int screenHeight) {
         this.standardFrames = standardFrames;
         this.armoredIntact = armoredIntact;
@@ -43,6 +48,14 @@ public class EnemyFactory {
         this.earthLine = earthLine;
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
+        this.kamikazeFrames = kamikazeFrames;
+        this.target = target;
+    }
+
+    public Alien createKamikaze(double x, double y, double speed) {
+        return new KamikazeAlien(x, y, 105, 63,
+                                 new Animation(kamikazeFrames, 10), speed,
+                                 earthLine, screenWidth, target);
     }
 
     public Alien createStandard(double x, double y, double speed) {

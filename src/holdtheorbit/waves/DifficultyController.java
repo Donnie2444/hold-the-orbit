@@ -47,8 +47,10 @@ public class DifficultyController {
         double maxSpeed = 1.8 + d * 0.15;
         double armoredChance = Math.min(0.15 + d * 0.05, 0.6);
         int spawnSpacing = Math.max((int) (80 - d * 4), 30);
+        double kamikazeChance = waveNumber < 2 ? 0.0 : Math.min(0.08 + d * 0.03, 0.35);
         return new WaveParameters(minEnemies, maxEnemies,
-                                  minSpeed, maxSpeed, armoredChance, spawnSpacing);
+                                  minSpeed, maxSpeed, armoredChance, spawnSpacing,
+                                  kamikazeChance);
     }
 
     public double getLevel() {

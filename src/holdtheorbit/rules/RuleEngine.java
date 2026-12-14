@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import holdtheorbit.exceptions.InvalidRuleException;
-import holdtheorbit.rules.triggers.KillStreakTrigger;
 
 public class RuleEngine {
 
@@ -32,9 +31,9 @@ public class RuleEngine {
 
     public int getStreakThreshold() {
         for (Rule rule : rules) {
-            Trigger t = rule.getTrigger();
-            if (t.getClass() == KillStreakTrigger.class) {
-                return ((KillStreakTrigger) t).getTarget();
+            int target = rule.getTrigger().streakTarget();
+            if (target > 0) {
+                return target;
             }
         }
         return -1;
