@@ -15,6 +15,8 @@ What makes it different is the **rule builder**. Before a match you can program 
 
 The project was built by a two-person team for the Object-Oriented Programming course at the University of Rijeka.
 
+For the full design write-up (OOP concepts, UML diagrams and user guide), see the [project report](REPORT.md) or download it as a [PDF](docs/Hold-the-Orbit-Project-Report.pdf). The presentation is in [docs/Hold-the-Orbit-Presentation.pptx](docs/Hold-the-Orbit-Presentation.pptx) ([PDF version](docs/Hold-the-Orbit-Presentation.pdf)).
+
 <p align="center">
   <img src="docs/menu.png" width="32%" alt="Main menu">
   <img src="docs/rules.png" width="32%" alt="Rule builder">

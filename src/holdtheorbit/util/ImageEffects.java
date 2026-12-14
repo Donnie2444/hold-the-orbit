@@ -2,10 +2,36 @@ package holdtheorbit.util;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public final class ImageEffects {
 
+    private static final Map<BufferedImage, BufferedImage> WHITE_CACHE = new WeakHashMap<>();
+
     private ImageEffects() {
+    }
+
+    /**
+     * A pure-white copy of a sprite with the same shape (alpha kept), used for
+     * the short hit flash. Each sprite frame is converted once and cached.
+     */
+    public static synchronized BufferedImage whiteSilhouette(BufferedImage source) {
+        BufferedImage cached = WHITE_CACHE.get(source);
+        if (cached != null) {
+            return cached;
+        }
+        int w = source.getWidth();
+        int h = source.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int a = (source.getRGB(x, y) >>> 24) & 0xFF;
+                out.setRGB(x, y, (a << 24) | 0xFFFFFF);
+            }
+        }
+        WHITE_CACHE.put(source, out);
+        return out;
     }
 
     public static BufferedImage tint(BufferedImage source, Color color) {

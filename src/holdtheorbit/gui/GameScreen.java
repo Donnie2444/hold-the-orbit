@@ -40,6 +40,11 @@ import holdtheorbit.waves.WaveManager;
 
 public class GameScreen extends Screen {
 
+    private static final long SHAKE_NANOS = 250_000_000L;
+    private static final int SHAKE_PIXELS = 8;
+    private final Random shakeRandom = new Random();
+    private long shakeUntil;
+
     private static final int EARTH_LINE = 20;
     private static final int PLAYER_HEALTH = 5;
     private static final int EARTH_HEALTH = 5;
@@ -258,6 +263,7 @@ public class GameScreen extends Screen {
         for (Alien alien : aliens.getEntities()) {
             if (alien.isAlive() && alien.hasReachedEarth()) {
                 earth.takeHit(1);
+                shakeUntil = System.nanoTime() + SHAKE_NANOS;
                 alien.crashIntoEarth();
                 killStreak = 0;
             }
@@ -337,12 +343,24 @@ public class GameScreen extends Screen {
 
     @Override
     public void render(Graphics2D g) {
+        // Screen shake: for a moment after Earth is hit, draw the world a few
+        // pixels off in a random direction. The HUD stays still.
+        long shakeLeft = shakeUntil - System.nanoTime();
+        int dx = 0;
+        int dy = 0;
+        if (shakeLeft > 0 && !paused) {
+            int strength = (int) (1 + SHAKE_PIXELS * shakeLeft / SHAKE_NANOS);
+            dx = shakeRandom.nextInt(2 * strength + 1) - strength;
+            dy = shakeRandom.nextInt(2 * strength + 1) - strength;
+        }
+        g.translate(dx, dy);
         g.drawImage(background, 0, 0, width, height, null);
         aliens.renderAll(g);
         projectiles.renderAll(g);
         enemyShots.renderAll(g);
         powerUps.renderAll(g);
         player.render(g);
+        g.translate(-dx, -dy);
         drawHud(g);
 
         if (waveManager.isBetweenWaves() && !gameOver && !paused) {

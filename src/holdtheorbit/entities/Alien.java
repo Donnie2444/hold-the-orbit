@@ -1,5 +1,7 @@
 package holdtheorbit.entities;
 
+import java.awt.AlphaComposite;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -9,11 +11,14 @@ import holdtheorbit.interfaces.Destructible;
 import holdtheorbit.interfaces.Movable;
 import holdtheorbit.interfaces.Shooter;
 import holdtheorbit.util.Animation;
+import holdtheorbit.util.ImageEffects;
 
 public abstract class Alien extends Entity implements Movable, Destructible, Shooter {
 
     
     private int health;
+    private static final long HIT_FLASH_NANOS = 90_000_000L;
+    private long flashUntil;
     private final int maxHealth;
     private final double speed;
     private final int earthLine;
@@ -118,14 +123,24 @@ public abstract class Alien extends Entity implements Movable, Destructible, Sho
 
     @Override
     public void render(Graphics2D g) {
-        g.drawImage(activeAnimation().getCurrentFrame(),
-                    (int) getX(), (int) getY(),
-                    getWidth(), getHeight(), null);
+        BufferedImage frame = activeAnimation().getCurrentFrame();
+        g.drawImage(frame, (int) getX(), (int) getY(), getWidth(), getHeight(), null);
+        if (System.nanoTime() < flashUntil) {
+            Composite old = g.getComposite();
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.75f));
+            g.drawImage(ImageEffects.whiteSilhouette(frame),
+                        (int) getX(), (int) getY(), getWidth(), getHeight(), null);
+            g.setComposite(old);
+        }
     }
+
+    /** True for a moment after a hit, while the alien flashes white. */
+    public boolean isFlashing() { return System.nanoTime() < flashUntil; }
 
     
     @Override
     public void takeHit(int damage) {
+        flashUntil = System.nanoTime() + HIT_FLASH_NANOS;
         health -= damage;
         if (health <= 0) {
             health = 0;
