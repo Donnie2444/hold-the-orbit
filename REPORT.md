@@ -1,11 +1,15 @@
+<p align="center"><img src="docs/report/fidit-logo.png" width="55%" alt="University of Rijeka, Faculty of Informatics and Digital Technologies"></p>
+
 # Hold the Orbit: Project Report
 
-**Object Oriented Programming · Project Report**
+**Object-Oriented Programming · Project Report** · 📄 [Download the full report as PDF](docs/Hold-the-Orbit-Project-Report.pdf)
 
 | | |
 |---|---|
 | **Students** | Adonay Samson Gebrewold ([@Donnie2444](https://github.com/Donnie2444)) and Nanbon Tadele Alemu ([@nanbont](https://github.com/nanbont)) |
-| **Course** | Object Oriented Programming |
+| **Course** | Object-Oriented Programming, Faculty of Informatics and Digital Technologies, University of Rijeka |
+| **Course instructor** | Assoc. Prof. Miran Pobar, PhD |
+| **Academic year** | 2026/2027 |
 | **Language** | Java 17+, Swing, no external libraries |
 
 <p align="center"><img src="docs/report/menu.jpg" width="70%" alt="Main menu"></p>
@@ -28,7 +32,7 @@
 - [11. Sound](#11-sound)
 - [12. Concurrency: the Game Loop](#12-concurrency-the-game-loop)
 - [13. Graphical User Interface](#13-graphical-user-interface)
-- [Class Diagrams](#class-diagrams)
+- [UML Diagrams](#uml-diagrams)
 - [User Guide](#user-guide)
 - [Conclusion](#conclusion)
 
@@ -42,7 +46,7 @@
 
 <p align="center"><em>Figure 1. A match in progress: ship and Earth health bars, kamikaze aliens and the piercing laser.</em></p>
 
-The game started from the course example Last Orbit and was then rebuilt and extended by our team. On top of the basic shooter it adds five alien types, a boss every fifth wave, four power-ups, an Earth health bar, a difficulty level that adapts to the player after every wave, a saved top-5 leaderboard, and a **rule builder** where the player programs the game before a match with rules such as “WHEN my health drops to 2, DO heal 3”.
+The project was made for the **Object-Oriented Programming** course at the Faculty of Informatics and Digital Technologies, University of Rijeka, as the practical project of the final exam. The course lets students work in a chosen object-oriented language; we used Java. On top of a basic shooter the game adds five alien types, a boss every fifth wave, four power-ups, an Earth health bar, a difficulty level that adapts to the player after every wave, a saved top-5 leaderboard, and a **rule builder** where the player programs the game before a match with rules such as “WHEN my health drops to 2, DO heal 3”.
 
 The main goal of the project was not only to make the game playable, but to use it as a complete example of object-oriented design. Every feature was placed in a class with one clear job, and the sections of this report explain which OOP principle each part of the code applies, how it works, and why we chose it.
 
@@ -82,6 +86,20 @@ The following object-oriented concepts are applied in the project. Each one has 
 - Exception handling with our own checked exceptions
 - Rule customizability and the Open/Closed principle
 - File I/O, sound, concurrency and the Swing GUI
+
+### Course learning outcomes covered
+
+The table shows where the course learning outcomes are applied in this project.
+
+| Outcome | Where in this report |
+|---|---|
+| I1. Explain class, object, data privacy, encapsulation, constructors, relationships, hierarchy, abstraction, inheritance, polymorphism | Sections 1 to 7 |
+| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 32a and 32b) |
+| I3. Implement classes with constructors, attributes and methods | Sections 1 and 2 (Entity, Alien, Spaceship) |
+| I4. Model encapsulation, association, hierarchy, inheritance, overloading and polymorphism in a class diagram | UML Diagrams (Figures 32 to 39) |
+| I5. Implement association, hierarchy, inheritance, overloading, overriding and polymorphism | Sections 3, 5 and 6 |
+| I6. Compare different implementations | Section 5 (inheritance versus composition), Section 9 (type check replaced by polymorphism) |
+| I7. Apply OOP to a problem of our choice | The whole game, Sections 9 to 13 |
 
 Each section ends with two short notes, shown in blue boxes: one from the point of view of the **creator programmer** (the person who writes the class) and one from the point of view of the **user programmer** (the person who uses the class from other code).
 
@@ -472,6 +490,8 @@ public abstract class Weapon {
 
 *Figure 11. The ship calls fire(3, x, y) or fire(x, y) depending on whether the spread shot is active.*
 
+Constructors can be overloaded in the same way. `GameException` has two constructors, one that takes only a message and one that also takes the original cause (Figure 18a).
+
 ### 6b. Coercion
 
 Coercion is an automatic conversion of a value from one type to another so that an operation can work. In `Alien.getHealthRatio()` the integer health is converted to `double` before the division, so the result is a fraction such as 0.33 and not the integer 0. `ArmoredAlien` uses that fraction to pick the right damaged picture, and the result is converted back to `int` to use it as an array index.
@@ -544,6 +564,8 @@ public class EntityManager<T extends Entity> {
 *Figure 13. One generic class manages every list of entities.*
 
 ### 6d. Inclusion polymorphism (subtyping and dynamic binding)
+
+**Overriding** is the tool behind it: a subclass writes its own version of an inherited method with the same signature, marked with `@Override`. Unlike overloading, which is resolved by the compiler, an overridden method is chosen while the program runs.
 
 Inclusion polymorphism means that an object of a subclass can be used wherever its superclass is expected, and the method that actually runs is chosen at run time from the real type of the object (**dynamic binding**). We use it in three ways.
 
@@ -1055,9 +1077,39 @@ Visual feedback was added to make the game easier to read: aliens flash white fo
 
 ---
 
-## Class Diagrams
+## UML Diagrams
 
-The diagrams summarize the main structures already discussed. They are shown in the sections above and collected here: [entity hierarchy](docs/report/diagrams/entities.png), [interfaces](docs/report/diagrams/interfaces.png), [composition](docs/report/diagrams/composition.png), [rule system](docs/report/diagrams/rules.png) and [exceptions](docs/report/diagrams/exceptions.png). Blue boxes are abstract classes, green boxes are interfaces, orange boxes are our exceptions. A solid line with a hollow triangle means `extends`, a dashed line with a hollow triangle means `implements`, and a filled diamond means the class at the diamond end **has** the other one (composition).
+### Class diagram with members
+
+The first diagram shows the core classes in full UML notation: each class has a compartment for attributes and one for methods, with their types and visibility (`+` public, `-` private, `#` protected). Static (class) attributes are underlined and abstract methods are in italics. The spaceship and its weapon are joined by **composition** (filled diamond, multiplicity 1), and the shield by **aggregation** (hollow diamond, multiplicity 0..1), because a ship can exist without a shield.
+
+<p align="center"><img src="docs/report/diagrams/uml_members1.png" width="90%" alt="Figure 32a. The entity hierarchy with attributes, methods and visibility."></p>
+
+<p align="center"><em>Figure 32a. The entity hierarchy with attributes, methods and visibility.</em></p>
+
+<p align="center"><img src="docs/report/diagrams/uml_members2.png" width="90%" alt="Figure 32b. The spaceship with its weapon (composition) and shield (aggregation)."></p>
+
+<p align="center"><em>Figure 32b. The spaceship with its weapon (composition) and shield (aggregation).</em></p>
+
+### Sequence diagram
+
+The sequence diagram shows the objects talking to each other during one collision check. The collision manager never asks which kind of bolt or alien it has; every call is a general method, and each object reacts according to its own class.
+
+<p align="center"><img src="docs/report/diagrams/sequence.png" width="90%" alt="Figure 33. A piercing bolt hits an armored alien."></p>
+
+<p align="center"><em>Figure 33. A piercing bolt hits an armored alien.</em></p>
+
+### State diagram
+
+The state diagram shows how the player moves between the screens and, inside the game screen, between playing, paused, game over and name entry.
+
+<p align="center"><img src="docs/report/diagrams/states.png" width="90%" alt="Figure 34. Screens and game states."></p>
+
+<p align="center"><em>Figure 34. Screens and game states.</em></p>
+
+### Structure overview
+
+The structure diagrams shown in the sections above are collected here: [entity hierarchy](docs/report/diagrams/entities.png), [interfaces](docs/report/diagrams/interfaces.png), [composition](docs/report/diagrams/composition.png), [rule system](docs/report/diagrams/rules.png) and [exceptions](docs/report/diagrams/exceptions.png). Blue boxes are abstract classes, green boxes are interfaces, orange boxes are our exceptions. A solid line with a hollow triangle means `extends`, a dashed line with a hollow triangle means `implements`, and a filled diamond means the class at the diamond end **has** the other one (composition).
 
 ---
 
