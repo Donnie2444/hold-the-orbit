@@ -9,7 +9,7 @@
 | **Students** | Adonay Samson Gebrewold ([@Donnie2444](https://github.com/Donnie2444)) and Nanbon Tadele Alemu ([@nanbont](https://github.com/nanbont)) |
 | **Course** | Object-Oriented Programming, Faculty of Informatics and Digital Technologies, University of Rijeka |
 | **Course instructor** | Assoc. Prof. Miran Pobar, PhD |
-| **Academic year** | 2026/2027 |
+| **Submitted** | December 2026 |
 | **Language** | Java 17+, Swing, no external libraries |
 
 <p align="center"><img src="docs/report/menu.jpg" width="70%" alt="Main menu"></p>
