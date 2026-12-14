@@ -9,7 +9,7 @@
 
 ## Overview
 
-**Hold the Orbit** is a side-view arcade shooter. Your ship guards the left edge of space while aliens fly in from the right. Your weapon fires on its own, so the challenge is positioning: dodge enemy fire, line up your shots, and stop every alien before it gets through.
+**Hold the Orbit** is a side-view arcade shooter. Your ship guards the left edge of space while aliens fly in from the right. Your weapon fires on its own, so the challenge is positioning: dodge enemy fire, line up your shots, and stop the aliens before they break through. Earth can only take a few breaches, so every alien that slips past costs the planet.
 
 What makes it different is the **rule builder**. Before a match you can program the game yourself, for example *"when my health drops to 2, heal me"* or *"when a boss appears, freeze everything"*, and the game follows your rules while you play.
 
@@ -43,8 +43,8 @@ Always start the game from the repository folder: assets are loaded from `resour
 - Move with **↑ / ↓** (or **W / S**). Shooting is automatic.
 - Press **P** or **Esc** to pause.
 - Every 5th wave brings a **boss**, which releases mini-aliens and drops a power-up when it falls.
-- Grab power-ups for a short boost: a **shield**, a **freeze** that stops all aliens, or a **spread shot**.
-- You lose when your health runs out or any alien reaches Earth.
+- Grab power-ups for a short boost: a **shield**, a **freeze** that stops all aliens, a **spread shot**, or a **piercing laser** whose bolts pass through up to three aliens.
+- Earth has its own health bar. Every alien that reaches it takes one point; you lose when Earth or your ship runs out of health.
 - Good runs earn a place on the **top-5 leaderboard**, which is saved between sessions.
 
 **Enemies at a glance**
@@ -54,6 +54,7 @@ Always start the game from the repository folder: assets are loaded from `resour
 | Standard | Simple invader, goes down in one hit |
 | Armored | Tough, fires back, looks more damaged as it loses health |
 | Mini | Small and quick, released by the boss |
+| Kamikaze | Locks onto your height and dives at you, faster as it gets close |
 | Boss | Patrols, shoots and spawns minis |
 
 The game also watches how you perform and makes each new wave a little easier or harder to match you.
@@ -65,7 +66,7 @@ The game also watches how you perform and makes each new wave a little easier or
 Pick up to **three rules** on the *Configure Rules* screen. Each rule joins one condition with one action:
 
 **Conditions:** kill streak of N · health drops to N · an alien passes the middle of the screen · a boss is on screen
-**Actions:** shield for N hits · heal N · freeze all aliens · destroy all aliens on screen · spawn a boss
+**Actions:** shield for N hits · heal N · freeze all aliens for 5 s · destroy all aliens on screen · spawn a boss
 
 Duplicate rules are rejected with an error message, and each rule fires once every time its condition becomes true.
 

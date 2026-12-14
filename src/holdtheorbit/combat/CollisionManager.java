@@ -20,13 +20,16 @@ public final class CollisionManager {
                 if (!alien.isAlive()) {
                     continue;
                 }
-                if (bolt.getBounds().intersects(alien.getBounds())) {
+                if (bolt.canHit(alien)
+                        && bolt.getBounds().intersects(alien.getBounds())) {
                     alien.takeHit(bolt.getDamage());
-                    bolt.onHit();
+                    bolt.onHitTarget(alien);
                     if (alien.isDestroyed()) {
                         destroyed++;
                     }
-                    break;
+                    if (!bolt.isAlive()) {
+                        break;
+                    }
                 }
             }
         }

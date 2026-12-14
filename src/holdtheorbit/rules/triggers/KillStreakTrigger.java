@@ -16,6 +16,11 @@ public class KillStreakTrigger implements Trigger {
     }
 
     @Override
+    public int streakTarget() {
+        return target;
+    }
+
+    @Override
     public boolean isMet(GameState state) {
         return state.getKillStreak() >= target;
     }

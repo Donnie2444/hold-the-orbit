@@ -12,6 +12,6 @@ public class FreezeEffect implements Effect {
 
     @Override
     public String getName() {
-        return "Freeze all aliens";
+        return "Freeze all aliens (5 s)";
     }
 }

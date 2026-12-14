@@ -10,6 +10,8 @@ public class GameContext {
     private final Spaceship player;
     private final EntityManager<Alien> aliens;
     private boolean bossRequested;
+    private int freezeFramesLeft;
+    private static final int RULE_FREEZE_FRAMES = 300;
 
     public GameContext(Spaceship player, EntityManager<Alien> aliens) {
         this.player = player;
@@ -18,8 +20,20 @@ public class GameContext {
     }
 
     public void freezeAllAliens() {
+        freezeFramesLeft = RULE_FREEZE_FRAMES;
         for (Alien a : aliens.getEntities()) {
             a.setFrozen(true);
+        }
+    }
+
+    public void tick() {
+        if (freezeFramesLeft <= 0) {
+            return;
+        }
+        freezeFramesLeft--;
+        boolean stillFrozen = freezeFramesLeft > 0;
+        for (Alien a : aliens.getEntities()) {
+            a.setFrozen(stillFrozen);
         }
     }
 

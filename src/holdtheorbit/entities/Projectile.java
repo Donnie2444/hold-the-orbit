@@ -53,4 +53,12 @@ public abstract class Projectile extends Entity implements Movable, Damaging {
     public void onHit() {
         setAlive(false);
     }
+
+    public boolean canHit(Entity target) {
+        return true;
+    }
+
+    public void onHitTarget(Entity target) {
+        onHit();
+    }
 }

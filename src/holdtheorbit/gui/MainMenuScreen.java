@@ -49,7 +49,7 @@ public class MainMenuScreen extends Screen {
 
         g.setFont(new Font("Consolas", Font.PLAIN, 20));
         g.setColor(Color.LIGHT_GRAY);
-        String sub = "Defend Earth. One breach and it's over.";
+        String sub = "Defend Earth. Every breach costs the planet.";
         int sw = g.getFontMetrics().stringWidth(sub);
         g.drawString(sub, width / 2 - sw / 2, 245);
 

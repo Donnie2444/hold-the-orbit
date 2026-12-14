@@ -159,6 +159,20 @@ public class Spaceship extends Entity implements Destructible {
             : new StandardWeapon(screenWidth, boltFrames);
     }
 
+    public Weapon getWeapon() {
+        return weapon;
+    }
+
+    public void equipWeapon(Weapon newWeapon) {
+        spreadEnabled = false;
+        this.weapon = newWeapon;
+    }
+
+    public void resetWeapon() {
+        spreadEnabled = false;
+        this.weapon = new StandardWeapon(screenWidth, boltFrames);
+    }
+
     public void setFireRate(int frames) {
         this.fireRate = frames;
     }
