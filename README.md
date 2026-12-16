@@ -13,12 +13,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/report/gameplay.jpg" width="90%" alt="Hold the Orbit: the ship defends Earth with the piercing laser">
+  <img src="docs/gameplay.gif" width="90%" alt="Hold the Orbit gameplay: setting a rule, then defending Earth in waves 1 and 2">
+  <br><sub>Real gameplay: choosing a rule in the rule builder, then defending Earth through waves 1 and 2.</sub>
 </p>
-
-<!-- Gameplay GIF goes here, for example:
-<p align="center"><img src="docs/gameplay.gif" width="90%" alt="Gameplay"></p>
--->
 
 <p align="center">
   <a href="docs/Hold-the-Orbit-Project-Report.pdf"><b>Project report (PDF)</b></a> ·
