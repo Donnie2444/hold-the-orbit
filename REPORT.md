@@ -94,7 +94,7 @@ The table shows where the course learning outcomes are applied in this project.
 | Outcome | Where in this report |
 |---|---|
 | I1. Explain class, object, data privacy, encapsulation, constructors, relationships, hierarchy, abstraction, inheritance, polymorphism | Sections 1 to 7 |
-| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 32a and 32b) and their Java skeletons (Figures 36 to 38) |
+| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 32a and 32b) and their Java code (Figures 2, 3, 8 to 10 and 36 to 38) |
 | I3. Implement classes with constructors, attributes and methods | Sections 1 and 2 (Entity, Alien, Spaceship) |
 | I4. Model encapsulation, association, hierarchy, inheritance, overloading and polymorphism in a class diagram | UML Diagrams: class diagrams (Figures 32a, 32b and 41 to 45), activity diagram (Figure 35), sequence and state diagrams (Figures 39 and 40) |
 | I5. Implement association, hierarchy, inheritance, overloading, overriding and polymorphism | Sections 3, 5 and 6 |
@@ -1144,104 +1144,121 @@ The project task asks for the code of the classes in the class diagram and for a
 | Two operations with the same name | overloaded methods | `fire(x, y)` and `fire(n, x, y)` in Weapon |
 | Dashed arrow (dependency) | a method that uses or throws the other type | `ResourceLoader` throws `AssetLoadException` |
 
-The code below is the skeleton of every class in Figures 32a and 32b, written directly from the diagram. Each attribute and operation appears with the same name, type and visibility as in the diagram, and the method bodies are left out (`...`). We wrote it by hand, without a code generator. The full code of every class is in the `src` folder of the submitted project, and the code excerpts in Sections 1 to 13 show the method bodies.
+The code of every class in Figures 32a and 32b appears in this report: Entity in Figure 2, Alien in Figure 3, Spaceship in Figures 8 and 9, and Weapon in Figure 10. The three remaining classes are shown below. Each attribute and operation of the diagram appears in the code with the same name, type and visibility, and the full code of every class is in the `src` folder of the submitted project.
 
-Entity.java + Alien.java (skeleton from Figure 32a)
-
-```java
-public abstract class Entity {                       // italic name = abstract
-    private Vector2D position;                       // - position : Vector2D
-    private final int width, height;                 // {readOnly} = final
-    private boolean alive;
-
-    public Entity(double x, double y, int width, int height) { ... }
-    public double getX() { ... }                     // + = public
-    public boolean isAlive() { ... }
-    public Rectangle getBounds() { ... }
-    public abstract void update();                   // italic method = abstract
-    public abstract void render(Graphics2D g);
-    protected void move(double dx, double dy) { ... }   // # = protected
-    protected void setAlive(boolean alive) { ... }
-}
-
-public abstract class Alien extends Entity           // hollow triangle = extends
-        implements Movable, Destructible, Shooter {
-    private static final long HIT_FLASH_NANOS = 90_000_000L;   // underlined = static
-    private int health;
-    private final int maxHealth;
-    private final double speed;
-    private boolean frozen;
-
-    public void takeHit(int damage) { ... }
-    public boolean isDestroyed() { ... }
-    public void moveStep() { ... }
-    protected abstract Animation activeAnimation();
-    protected double getHealthRatio() { ... }
-    public boolean dropsPickup() { return false; }
-}
-```
-
-*Figure 36. Entity and Alien, written from the class diagram.*
-
-KamikazeAlien.java + BossAlien.java (skeleton from Figure 32a)
+`src/holdtheorbit/entities/KamikazeAlien.java` (lines 5–43)
 
 ```java
 public class KamikazeAlien extends Alien {
+
     private static final double TURN_SPEED = 1.6;
+    private static final double DIVE_DISTANCE = 450;
     private static final double DIVE_BOOST = 1.9;
 
-    @Override public void moveStep() { ... }                   // overrides Alien
-    @Override protected Animation activeAnimation() { ... }    // implements the abstract method
-}
+    private final Animation animation;
+    private final Entity target;
 
-public class BossAlien extends Alien implements MiniSpawner {
-    private static final int BOSS_HEALTH = 40;
+    public KamikazeAlien(double x, double y, int width, int height,
+                         Animation animation, double speed, int earthLine,
+                         int screenRight, Entity target) {
+        super(x, y, width, height, 1, speed, earthLine, screenRight);
+        this.animation = animation;
+        this.target = target;
+    }
 
-    @Override public boolean dropsPickup() { return true; }
-    @Override protected Animation activeAnimation() { ... }
+    @Override
+    public void moveStep() {
+        if (isFrozen()) {
+            super.moveStep();
+            return;
+        }
+        double myCenter = getY() + getHeight() / 2.0;
+        double targetCenter = target.getY() + target.getHeight() / 2.0;
+        double dy = targetCenter - myCenter;
+        if (dy > TURN_SPEED)       { dy = TURN_SPEED; }
+        else if (dy < -TURN_SPEED) { dy = -TURN_SPEED; }
+
+        boolean diving = getX() - (target.getX() + target.getWidth()) < DIVE_DISTANCE;
+        double dx = diving ? getSpeedValue() * DIVE_BOOST : getSpeedValue();
+        move(-dx, dy);
+    }
+
+    @Override
+    protected Animation activeAnimation() {
+        return animation;
+    }
 }
 ```
 
-*Figure 37. KamikazeAlien and BossAlien override only what is different.*
+*Figure 36. KamikazeAlien overrides moveStep() and implements activeAnimation().*
 
-Spaceship.java + Weapon.java + Shield.java (skeleton from Figure 32b)
+`src/holdtheorbit/entities/BossAlien.java` (lines 10–27)
 
 ```java
-public class Spaceship extends Entity implements Destructible {
-    private static final int INVULN_FRAMES = 45;
-    private int health;
-    private final int maxHealth;
-    private int invulnTimer;
-    private Weapon weapon;        // composition, multiplicity 1: the ship always owns one weapon
-    private Shield shield;        // aggregation 0..1: attached from outside, may be null
+public class BossAlien extends Alien implements MiniSpawner {
 
-    public void takeHit(int damage) { ... }
-    public void equipWeapon(Weapon w) { ... }
-    public void resetWeapon() { ... }
-    public void attachShield(Shield s) { this.shield = s; }
-    public void detachShield() { this.shield = null; }
-    private void handleFiring() { ... }                // - = private
-}
+    private final Animation animation;
+    private final List<Alien> pendingChildren;
 
-public abstract class Weapon {
-    private final int screenWidth;
-    private final BufferedImage[] boltFrames;
+    private final double patrolCenterY;
+    private final double patrolRange;
+    private double phase;
 
-    public Weapon(int screenWidth, BufferedImage[] boltFrames) { ... }
-    public PlayerProjectile fire(double x, double y) { ... }                  // overloaded
-    public abstract List<PlayerProjectile> fire(int n, double x, double y);  // overloaded
-}
+    private final double holdX;
+    private boolean arrived;
 
-public class Shield {
-    private int hitsRemaining;
+    private final MiniFactory miniFactory;
+    private int spawnTimer;
+    private static final int SPAWN_INTERVAL = 150;
+    private static final int BOSS_HEALTH = 40;
 
-    public Shield(int hits) { ... }
-    public boolean absorbHit() { ... }
-    public boolean isActive() { ... }
-}
+    private boolean pickupSpawned;
 ```
 
-*Figure 38. Spaceship with its composed Weapon and aggregated Shield.*
+*Figure 37a. BossAlien extends Alien; BOSS_HEALTH is a static constant.*
+
+`src/holdtheorbit/entities/BossAlien.java` (lines 99–106)
+
+```java
+    @Override
+    protected Animation activeAnimation() { return animation; }
+
+    @Override
+    public boolean isBoss() { return true; }
+
+    @Override
+    public boolean dropsPickup() { return true; }
+```
+
+*Figure 37b. BossAlien overrides dropsPickup() and the other hooks.*
+
+`src/holdtheorbit/components/Shield.java` (lines 8–28)
+
+```java
+public class Shield {
+
+    private int hitsRemaining;
+    private double pulse;
+
+    public Shield(int hits) {
+        this.hitsRemaining = hits;
+        this.pulse = 0;
+    }
+
+    public boolean isActive() {
+        return hitsRemaining > 0;
+    }
+
+    public boolean absorbHit() {
+        if (hitsRemaining > 0) {
+            hitsRemaining--;
+            return true;
+        }
+        return false;
+    }
+```
+
+*Figure 38. Shield, the optional part aggregated by Spaceship.*
 
 The link also works in the other direction. In the real classes there are a few more private fields than in the diagram, for example the timers and lists an alien uses for shooting. We left them out on purpose, so that the diagram shows the design and stays readable. Every member that **is** in the diagram exists in the code with exactly the same signature.
 
