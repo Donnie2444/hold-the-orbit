@@ -13,8 +13,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/gameplay.gif" width="90%" alt="Hold the Orbit gameplay: setting a rule, then defending Earth in waves 1 and 2">
-  <br><sub>Real gameplay: choosing a rule in the rule builder, then defending Earth through waves 1 and 2.</sub>
+  <img src="docs/gameplay.gif" width="90%" alt="Hold the Orbit gameplay: the menu, the rule builder, waves 1 and 2, and the boss fight in wave 5">
+  <br><sub>Real gameplay highlights: the rule builder, waves 1 and 2, and the boss fight in wave 5.
+  <a href="docs/gameplay-full.mp4">Watch the full gameplay video (MP4, 55 s)</a></sub>
 </p>
 
 <p align="center">
