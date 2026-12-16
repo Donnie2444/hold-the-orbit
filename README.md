@@ -1,33 +1,74 @@
-<h1 align="center">🛰️ Hold the Orbit</h1>
+<h1 align="center">Hold the Orbit</h1>
 
 <p align="center">
-  <em>Keep the invaders out of Earth's orbit, one wave at a time.</em><br>
-  Java · Swing · zero external libraries
+  <b>A 2D space shooter built as a complete example of object-oriented design.</b><br>
+  Java 17 · Swing · no external libraries
+</p>
+
+<p align="center">
+  <img src="docs/report/gameplay.jpg" width="85%" alt="Hold the Orbit: the ship defends Earth with the piercing laser">
+</p>
+
+<p align="center">
+  <a href="docs/Hold-the-Orbit-Project-Report.pdf"><b>Project report (PDF)</b></a> ·
+  <a href="REPORT.md"><b>Report on GitHub</b></a> ·
+  <a href="docs/Hold-the-Orbit-Presentation.pdf"><b>Presentation (PDF)</b></a>
 </p>
 
 ---
 
-## Overview
+## About the project
 
-**Hold the Orbit** is a side-view arcade shooter. Your ship guards the left edge of space while aliens fly in from the right. Your weapon fires on its own, so the challenge is positioning: dodge enemy fire, line up your shots, and stop the aliens before they break through. Earth can only take a few breaches, so every alien that slips past costs the planet.
+Hold the Orbit was made for the **Object-Oriented Programming** course at the Faculty of Informatics and Digital Technologies, University of Rijeka.
 
-What makes it different is the **rule builder**. Before a match you can program the game yourself, for example *"when my health drops to 2, heal me"* or *"when a boss appears, freeze everything"*, and the game follows your rules while you play.
+The player's ship guards the left side of space while waves of aliens fly in from the right. The ship fires on its own, so the challenge is where you place it. Dodge enemy fire, line up your shots, and stop the aliens before they reach Earth. Earth has its own health bar, and the match ends when either the ship or Earth runs out of health.
 
-The project was built by a two-person team for the Object-Oriented Programming course at the University of Rijeka.
+Before a match the player can **program the game** in the rule builder, with rules such as *"WHEN my health drops to 2, DO heal 3"*.
 
-For the full design write-up (OOP concepts, UML diagrams and user guide), see the [project report](REPORT.md) or download it as a [PDF](docs/Hold-the-Orbit-Project-Report.pdf). The presentation is in [docs/Hold-the-Orbit-Presentation.pptx](docs/Hold-the-Orbit-Presentation.pptx) ([PDF version](docs/Hold-the-Orbit-Presentation.pdf)).
+The game was designed so that every feature lives in a class with one clear job. Abstract classes hold shared behaviour, small interfaces describe abilities, parts are combined by composition, and new rules can be added without changing the existing engine. The [project report](docs/Hold-the-Orbit-Project-Report.pdf) explains each OOP concept and where the code uses it, with UML class, activity, sequence and state diagrams.
 
-<p align="center">
-  <img src="docs/menu.png" width="32%" alt="Main menu">
-  <img src="docs/rules.png" width="32%" alt="Rule builder">
-  <img src="docs/gameplay.png" width="32%" alt="Gameplay">
-</p>
+| | |
+|---|---|
+| **Language** | Java 17, Swing for the window and drawing |
+| **Size** | 93 classes, about 4,100 lines, 13 packages |
+| **Dependencies** | None, only the JDK |
+| **Team** | Adonay Samson Gebrewold, Nanbon Tadele Alemu |
 
 ---
 
-## Quick start
+## Contents
 
-You only need a **JDK (version 17 or later)**. No build tools and no dependencies.
+- [Screenshots](#screenshots)
+- [Running the game](#running-the-game)
+- [How to play](#how-to-play)
+- [The rule builder](#the-rule-builder)
+- [Object-oriented design](#object-oriented-design)
+- [UML diagrams](#uml-diagrams)
+- [Project structure](#project-structure)
+- [Team](#team)
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/report/menu.jpg" alt="Main menu"><br><sub>Main menu</sub></td>
+    <td align="center"><img src="docs/report/rule-builder.jpg" alt="Rule builder"><br><sub>Rule builder, rejecting a duplicate rule</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/report/battle.jpg" alt="Boss wave"><br><sub>Boss wave with armored and kamikaze aliens</sub></td>
+    <td align="center"><img src="docs/report/game-over.jpg" alt="Game over"><br><sub>Game over with the saved top-5 leaderboard</sub></td>
+  </tr>
+</table>
+
+---
+
+## Running the game
+
+You only need a **JDK, version 17 or later**. Always start the game from the project folder, because images, music and the high-score file are loaded from `resources/`.
+
+**Linux, macOS or WSL**
 
 ```bash
 git clone https://github.com/Donnie2444/hold-the-orbit.git
@@ -36,82 +77,138 @@ javac -d out $(find src -name "*.java")
 java -cp out holdtheorbit.Main
 ```
 
-Always start the game from the repository folder: assets are loaded from `resources/` relative to it.
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/Donnie2444/hold-the-orbit.git
+cd hold-the-orbit
+javac -d out (Get-ChildItem -Path src -Recurse -Filter *.java).FullName
+java -cp out holdtheorbit.Main
+```
 
 ---
 
 ## How to play
 
-- Move with **↑ / ↓** (or **W / S**). Shooting is automatic.
-- Press **P** or **Esc** to pause.
-- Every 5th wave brings a **boss**, which releases mini-aliens and drops a power-up when it falls.
-- Grab power-ups for a short boost: a **shield**, a **freeze** that stops all aliens, a **spread shot**, or a **piercing laser** whose bolts pass through up to three aliens.
-- Earth has its own health bar. Every alien that reaches it takes one point; you lose when Earth or your ship runs out of health.
-- Good runs earn a place on the **top-5 leaderboard**, which is saved between sessions.
+| Key | Action |
+|---|---|
+| ↑ / ↓ or W / S | Move the ship up and down |
+| (automatic) | The ship fires on its own while a wave is active |
+| P or Esc | Pause and resume |
+| Mouse | Menu buttons and the rule builder |
+| Letters, Backspace, Enter | Type your name for the leaderboard |
 
-**Enemies at a glance**
+- Destroy the aliens before they reach Earth. Every alien that gets through costs Earth one point of health.
+- Every fifth wave brings a **boss**. It releases mini-aliens and drops a power-up when it is destroyed.
+- Power-ups last a few seconds: a **shield**, a **freeze** that stops every alien, a **spread shot**, or a **piercing laser** whose bolts pass through up to three aliens.
+- After every wave the game checks how well you did and makes the next wave a little easier or harder.
+- A good score earns a place on the **top-5 leaderboard**, which is saved between sessions.
 
 | Enemy | Behaviour |
 |---|---|
-| Standard | Simple invader, goes down in one hit |
-| Armored | Tough, fires back, looks more damaged as it loses health |
+| Standard | Simple invader, one hit is enough |
+| Armored | Takes several hits, fires back and looks more damaged as it loses health |
+| Kamikaze | Turns towards the ship and dives at it, faster as it gets close |
 | Mini | Small and quick, released by the boss |
-| Kamikaze | Locks onto your height and dives at you, faster as it gets close |
 | Boss | Patrols, shoots and spawns minis |
-
-The game also watches how you perform and makes each new wave a little easier or harder to match you.
 
 ---
 
 ## The rule builder
 
-Pick up to **three rules** on the *Configure Rules* screen. Each rule joins one condition with one action:
+On the **Configure Rules** screen the player can set up to three rules. Each rule joins one condition with one action.
 
-**Conditions:** kill streak of N · health drops to N · an alien passes the middle of the screen · a boss is on screen
-**Actions:** shield for N hits · heal N · freeze all aliens for 5 s · destroy all aliens on screen · spawn a boss
+| Conditions | Actions |
+|---|---|
+| Kill streak of N | Shield for N hits |
+| Health drops to N | Heal N |
+| An alien passes the middle of the screen | Freeze all aliens for 5 seconds |
+| A boss is on screen | Destroy all aliens on screen |
+| | Spawn a boss |
 
-Duplicate rules are rejected with an error message, and each rule fires once every time its condition becomes true.
+A duplicate rule is refused with an `InvalidRuleException`, and the error is shown on screen. Each rule fires once every time its condition becomes true.
 
 ---
 
-## Under the hood
+## Object-oriented design
 
-The code is split into small packages, each with one job:
+| Concept | Where it is used | Report |
+|---|---|---|
+| Information hiding and encapsulation | Every field is private. `Spaceship.takeHit()` keeps all damage rules in one place | Sections 1–2 |
+| Inheritance | `Entity` → `Alien` → `KamikazeAlien`, `BossAlien`, …; `Projectile` → `PlayerProjectile` → `PiercingProjectile` | Section 3 |
+| Abstraction | Abstract classes `Entity`, `Alien`, `Projectile`, `Weapon`, `Upgrade`, `Wave`, `Screen` | Section 4 |
+| Composition | A `Spaceship` has a `Weapon`, an optional `Shield` and an `Upgrade`; a `Rule` has a `Trigger` and an `Effect` | Section 5 |
+| Polymorphism | Overloaded `fire()` methods, coercion, the generic `EntityManager<T extends Entity>`, dynamic binding in the game loop and collisions | Section 6 |
+| Subtyping and multityping | Small interfaces `Movable`, `Destructible`, `Damaging`, `Shooter`; an `Alien` is all of them at once | Section 7 |
+| Exception handling | Own checked exceptions `GameException`, `AssetLoadException`, `InvalidRuleException` | Section 8 |
+| Open/Closed principle | New rule conditions and actions are new classes that implement `Trigger` or `Effect`. The engine does not change | Section 9 |
+| File I/O, sound, concurrency, GUI | Saved leaderboard, Java Sound music, game loop on its own thread, Swing screens | Sections 10–13 |
 
-- `core` runs the window and the 60 FPS game loop
-- `gui` holds the three screens and switches between them
-- `entities`, `components` and `upgrades` describe everything that moves, shoots or gets upgraded
-- `waves` decides what spawns and when
-- `rules` contains the trigger / effect / rule engine
-- `combat`, `score`, `audio`, `exceptions`, `interfaces` and `util` support the rest
+**Design patterns:** Template Method (`Alien.update()`), Strategy (triggers and effects), Factory (`EnemyFactory`, `ScreenFactory`), State (`ScreenManager` switching screens).
 
-**OOP highlights**
+---
 
-- Shared behaviour lives in abstract classes (`Entity`, `Alien`, `Weapon`, `Upgrade`, `Wave`, `Screen`) and each subclass only adds what is different.
-- Small interfaces (`Movable`, `Damaging`, `Destructible`, `Shooter`, `Trigger`, `Effect`) let the game treat very different objects the same way.
-- A generic `EntityManager<T>` updates and draws any kind of entity.
-- Objects are built from parts: a ship *has* a weapon and a shield, and a rule *has* a trigger and an effect.
-- Snapshots such as `GameState` and `WaveParameters` are immutable.
-- Errors use our own checked exceptions (`AssetLoadException`, `InvalidRuleException`).
-- Patterns used: **Template Method**, **Strategy**, **Factory**, **State**.
-- Adding a new rule condition or action only needs new classes, with no changes to the existing engine (Open/Closed principle).
+## UML diagrams
+
+All diagrams are explained in the [report](docs/Hold-the-Orbit-Project-Report.pdf), in the *UML Diagrams* chapter.
+
+**Class diagram with members**
+
+<p align="center">
+  <img src="docs/report/diagrams/uml_members1.png" width="48%" alt="Class diagram: entity hierarchy">
+  <img src="docs/report/diagrams/uml_members2.png" width="48%" alt="Class diagram: spaceship, weapon and shield">
+</p>
+
+**Activity diagram: one update step of the game**
+
+<p align="center">
+  <img src="docs/report/diagrams/activity.png" width="55%" alt="Activity diagram of one game update step">
+</p>
+
+More diagrams: [sequence](docs/report/diagrams/sequence.png) ·
+[state](docs/report/diagrams/states.png) ·
+[inheritance](docs/report/diagrams/entities.png) ·
+[interfaces](docs/report/diagrams/interfaces.png) ·
+[composition](docs/report/diagrams/composition.png) ·
+[rule system](docs/report/diagrams/rules.png) ·
+[exceptions](docs/report/diagrams/exceptions.png)
+
+---
+
+## Project structure
+
+```text
+hold-the-orbit/
+├── src/holdtheorbit/
+│   ├── Main.java       entry point
+│   ├── core/           window, drawing panel, keyboard input, game loop thread
+│   ├── gui/            main menu, rule builder and game screens, screen manager
+│   ├── entities/       ship, aliens, projectiles, power-ups, Earth
+│   ├── components/     weapons and shield the ship is built from
+│   ├── upgrades/       timed power-up effects
+│   ├── combat/         collision checks
+│   ├── waves/          wave creation, enemy factory, adaptive difficulty
+│   ├── rules/          triggers, effects and the rule engine
+│   ├── interfaces/     Movable, Destructible, Damaging, Shooter, ...
+│   ├── exceptions/     the project's own checked exceptions
+│   ├── score/          saved top-5 leaderboard
+│   ├── audio/          background music
+│   └── util/           generic entity manager, animation, image helpers
+├── resources/          sprites, background, music, highscores.txt
+└── docs/               report, presentation, screenshots and UML diagrams
+```
 
 ---
 
 ## Team
 
-| | Name | GitHub |
-|---|---|---|
-| 👤 | Adonay Samson Gebrewold | [@Donnie2444](https://github.com/Donnie2444) |
-| 👤 | Nanbon Tadele Alemu | [@nanbont](https://github.com/nanbont) |
+| Name | GitHub |
+|---|---|
+| Adonay Samson Gebrewold | [@Donnie2444](https://github.com/Donnie2444) |
+| Nanbon Tadele Alemu | [@nanbont](https://github.com/nanbont) |
 
----
-
-## Want to build on it?
-
-You are free to fork the project, run it, change it and share your version. If you improve something, a pull request is very welcome. Please keep the credits to the original team.
-
----
+Faculty of Informatics and Digital Technologies, University of Rijeka.
+Course: Object-Oriented Programming. Course instructor: Assoc. Prof. Miran Pobar, PhD.
 
 ## License
 

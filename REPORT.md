@@ -46,7 +46,7 @@
 
 <p align="center"><em>Figure 1. A match in progress: ship and Earth health bars, kamikaze aliens and the piercing laser.</em></p>
 
-The project was made for the **Object-Oriented Programming** course at the Faculty of Informatics and Digital Technologies, University of Rijeka, as the practical project of the final exam. The course lets students work in a chosen object-oriented language; we used Java. On top of a basic shooter the game adds five alien types, a boss every fifth wave, four power-ups, an Earth health bar, a difficulty level that adapts to the player after every wave, a saved top-5 leaderboard, and a **rule builder** where the player programs the game before a match with rules such as “WHEN my health drops to 2, DO heal 3”.
+The project was made for the **Object-Oriented Programming** course at the Faculty of Informatics and Digital Technologies, University of Rijeka, as the practical project of the final exam. As required for our project, it is written in Java. On top of a basic shooter the game adds five alien types, a boss every fifth wave, four power-ups, an Earth health bar, a difficulty level that adapts to the player after every wave, a saved top-5 leaderboard, and a **rule builder** where the player programs the game before a match with rules such as “WHEN my health drops to 2, DO heal 3”.
 
 The main goal of the project was not only to make the game playable, but to use it as a complete example of object-oriented design. Every feature was placed in a class with one clear job, and the sections of this report explain which OOP principle each part of the code applies, how it works, and why we chose it.
 
@@ -94,14 +94,14 @@ The table shows where the course learning outcomes are applied in this project.
 | Outcome | Where in this report |
 |---|---|
 | I1. Explain class, object, data privacy, encapsulation, constructors, relationships, hierarchy, abstraction, inheritance, polymorphism | Sections 1 to 7 |
-| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 32a and 32b) |
+| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 32a and 32b) and their Java code (Figures 2, 3, 8 to 10 and 36 to 38) |
 | I3. Implement classes with constructors, attributes and methods | Sections 1 and 2 (Entity, Alien, Spaceship) |
-| I4. Model encapsulation, association, hierarchy, inheritance, overloading and polymorphism in a class diagram | UML Diagrams (Figures 32 to 39) |
+| I4. Model encapsulation, association, hierarchy, inheritance, overloading and polymorphism in a class diagram | UML Diagrams: class diagrams (Figures 32a, 32b and 41 to 45), activity diagram (Figure 35), sequence and state diagrams (Figures 39 and 40) |
 | I5. Implement association, hierarchy, inheritance, overloading, overriding and polymorphism | Sections 3, 5 and 6 |
 | I6. Compare different implementations | Section 5 (inheritance versus composition), Section 9 (type check replaced by polymorphism) |
 | I7. Apply OOP to a problem of our choice | The whole game, Sections 9 to 13 |
 
-Each section ends with two short notes, shown in blue boxes: one from the point of view of the **creator programmer** (the person who writes the class) and one from the point of view of the **user programmer** (the person who uses the class from other code).
+Each section ends with two short notes: one from the point of view of the **creator programmer** (the person who writes the class) and one from the point of view of the **user programmer** (the person who uses the class from other code).
 
 ---
 
@@ -248,9 +248,9 @@ The damage rules are needed by several callers: alien bolts, kamikaze crashes an
 
 **Definition.** Inheritance lets a new class (the subclass) be built from an existing class (the superclass) with `extends`. The subclass receives all the superclass’s fields and methods and only adds or changes what is different. It expresses an “is-a” relationship: a KamikazeAlien **is an** Alien, and an Alien **is an** Entity. Because the subclass sees how the superclass works inside, this kind of reuse is also called **white-box reuse**.
 
-<p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 5. The entity hierarchy. Abstract classes are shown in blue."></p>
+<p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 5. The entity hierarchy. Abstract classes are marked «abstract» and their names are in italics."></p>
 
-<p align="center"><em>Figure 5. The entity hierarchy. Abstract classes are shown in blue.</em></p>
+<p align="center"><em>Figure 5. The entity hierarchy. Abstract classes are marked «abstract» and their names are in italics.</em></p>
 
 `Entity` holds what every object on screen has in common: position, size, alive flag and bounding box. `Alien` adds health, speed, the hit flash, freezing and shooting. Each concrete alien then adds only its own detail: `ArmoredAlien` changes its picture as it loses health, `KamikazeAlien` overrides `moveStep()` to aim at the ship’s height and dive, and `BossAlien` patrols and releases mini-aliens.
 
@@ -947,6 +947,10 @@ The top five scores are kept between sessions in the text file `resources/highsc
 
 The readers and writers are opened in a **try-with-resources** statement, so the file is always closed, even if an error happens in the middle. If the file does not exist yet, the list simply starts empty. Sorting uses an anonymous class that implements `Comparator<ScoreEntry>`, another example of an interface used to plug in behaviour.
 
+### Why a text file and not a database
+
+The topics proposed for the course keep their data in a local SQL database (SQL Server or SQLite). Our game only needs to keep five records of three values each (name, score and wave). They are read once when the game starts and written again only when a new score enters the top five. For this amount of data a text file is enough: it needs no database driver or server, so the game stays free of external libraries and runs anywhere with only a JDK. Because all file handling is inside `HighScoreStore`, moving to SQLite through JDBC later would change only this one class. The game screen would still call the same `qualifies(score)` and `addScore(entry)` methods.
+
 One limitation we are aware of: if reading or writing fails, the `IOException` is caught but not reported, so the player would not notice that a score was not saved. A future version should show a message or throw a `GameException`.
 
 > **From the creator programmer’s view.** All file handling is in one class. The file format could change (for example to CSV) without touching the game screen.
@@ -1079,9 +1083,11 @@ Visual feedback was added to make the game easier to read: aliens flash white fo
 
 ## UML Diagrams
 
+This chapter contains the two diagrams required by the project task, the **class diagram** (Figures 32a and 32b) and the **activity diagram** (Figure 35). Each one is followed by an explanation of why we used each relationship, multiplicity and branch. After them comes the link between the class diagram and the Java code, then a sequence diagram, a state diagram and overview diagrams of the remaining structures. All diagrams use the standard UML notation from the course.
+
 ### Class diagram with members
 
-The first diagram shows the core classes in full UML notation: each class has a compartment for attributes and one for methods, with their types and visibility (`+` public, `-` private, `#` protected). Static (class) attributes are underlined and abstract methods are in italics. The spaceship and its weapon are joined by **composition** (filled diamond, multiplicity 1), and the shield by **aggregation** (hollow diamond, multiplicity 0..1), because a ship can exist without a shield.
+The class diagram shows the core classes in full UML notation: each class has a compartment for attributes and one for methods, with their types and visibility (`+` public, `-` private, `#` protected). Static (class) attributes are underlined and abstract classes and methods are in italics.
 
 <p align="center"><img src="docs/report/diagrams/uml_members1.png" width="90%" alt="Figure 32a. The entity hierarchy with attributes, methods and visibility."></p>
 
@@ -1091,25 +1097,230 @@ The first diagram shows the core classes in full UML notation: each class has a 
 
 <p align="center"><em>Figure 32b. The spaceship with its weapon (composition) and shield (aggregation).</em></p>
 
+#### Explanation of the class diagram
+
+- **Entity is abstract** (italic name) because a plain “entity” never appears in the game: every object on screen is a concrete ship, alien, bolt or power-up. The position, size and alive flag are the same for all of them, so they are written once in Entity. `update()` and `render()` are abstract because every kind of object moves and draws itself differently.
+- **Generalization (hollow triangle)** from Alien and Spaceship to Entity, because each of them **is an** Entity. This lets the game loop and the generic `EntityManager` handle every object through the Entity type.
+- **Alien is abstract too.** All aliens share health, speed, freezing and taking hits, but each alien type has its own picture, so `activeAnimation()` is abstract. KamikazeAlien and BossAlien extend Alien and override only what is different: the kamikaze overrides `moveStep()` to dive at the ship, and the boss overrides `dropsPickup()` to drop a power-up.
+- **Visibility.** Every attribute is private (`-`), so other classes cannot change an object’s state directly (information hiding). Methods that other classes call are public (`+`). Helpers that only subclasses need, such as `move()`, `setAlive()` and `getHealthRatio()`, are protected (`#`). `handleFiring()` is private because it is an internal step of `Spaceship.update()`.
+- **Static and read-only attributes.** Underlined attributes such as `HIT_FLASH_NANOS`, `INVULN_FRAMES` and `BOSS_HEALTH` are constants shared by every object of the class. Attributes marked `{readOnly}`, such as `maxHealth` and `width`, are set once in the constructor and never change.
+- **Spaceship to Weapon: composition, multiplicity 1 to 1.** A ship always has exactly one weapon (standard, spread or piercing), and the weapon is used only by that ship. When a power-up ends, `resetWeapon()` gives the ship a new standard weapon, so the field is never empty. The weapon is part of the ship, so the strong form (filled diamond) fits.
+- **Spaceship to Shield: aggregation, multiplicity 1 to 0..1.** A shield is attached by a power-up or a rule and removed when its hits are used up, and the ship goes on without it. The weaker form (hollow diamond) and the multiplicity 0..1 show that the part is optional.
+- **Overloading** is visible in Weapon: two operations named `fire` with different parameters. One fires a single bolt and the other fires a spread of `n` bolts.
+
+### Activity diagram
+
+The activity diagram models the most important process of the program: what happens in **one update step** of the game screen. The game loop calls `GameScreen.update()` 60 times per second, and after each step `GamePanel` repaints the window.
+
+<p align="center"><img src="docs/report/diagrams/activity.png" width="90%" alt="Figure 35. Activity diagram of one update step of the game screen."></p>
+
+<p align="center"><em>Figure 35. Activity diagram of one update step of the game screen.</em></p>
+
+#### Explanation of the activity diagram
+
+- **Initial node and the first decision.** If the game is over or paused, the flow goes straight to an activity final node and nothing changes in that frame. This is how pausing freezes the game while the loop thread keeps running.
+- **The order of the actions matters.** The ship, bolts and aliens move first, so the collision checks use the new positions. Collisions come before the rule engine, so the rules see this frame’s kill streak and health. The Earth check comes last, after the aliens have moved.
+- **Decisions and guards.** Each decision (diamond) has exactly two outgoing flows with opposite guards in square brackets, `[yes]` and `[no]`, so exactly one path is taken. “wave cleared?” sends the ship’s health ratio to the `DifficultyController`, which makes the next wave easier or harder (adaptive difficulty), and heals the ship by 2. “kills > 0?” adds the kills to the score and kill streak only when something was destroyed.
+- **Merge nodes.** After each optional action the two paths join again in a merge node (the small diamond), because the rest of the step is the same in both cases.
+- **Two ways to lose.** The ship and Earth have separate health, so there are two decisions that lead to game over. Both call the same method, `triggerGameOver()`, which also opens the name entry if the score is in the top five. The step then finishes, and from the next frame the first decision ends the activity at once.
+- **Object-oriented view.** The actions are calls to objects with one clear job each: `WaveManager`, `CollisionManager`, `PlayerHitManager`, `RuleEngine` and `Earth`. The game screen only decides the order, so the diagram stays short even though the game has many features.
+
+### From the class diagram to the Java code
+
+The project task asks for the code of the classes in the class diagram and for an explanation of how the model and the code are connected. The table shows how each UML element is written in Java.
+
+| UML element | Java code | Example in Hold the Orbit |
+|---|---|---|
+| Class box | a class in its own `.java` file | `Spaceship.java` |
+| Italic class name | `abstract class` | `public abstract class Alien` |
+| Italic method | abstract method without a body | `protected abstract Animation activeAnimation();` |
+| `-` / `#` / `+` | `private` / `protected` / `public` | `private int health;` |
+| Underlined attribute | `static` field | `private static final int INVULN_FRAMES = 45;` |
+| `{readOnly}` attribute | `final` field set in the constructor | `private final int maxHealth;` |
+| Solid line, hollow triangle | `extends` | `class KamikazeAlien extends Alien` |
+| Dashed line, hollow triangle | `implements` | `class Alien extends Entity implements Movable, Destructible, Shooter` |
+| Filled diamond, multiplicity 1 | a field that always holds an object | `private Weapon weapon;` (never null) |
+| Hollow diamond, multiplicity 0..1 | a field that may be `null`, with methods to set and clear it | `private Shield shield;` with `attachShield()` and `detachShield()` |
+| Two operations with the same name | overloaded methods | `fire(x, y)` and `fire(n, x, y)` in Weapon |
+| Dashed arrow (dependency) | a method that uses or throws the other type | `ResourceLoader` throws `AssetLoadException` |
+
+The code of every class in Figures 32a and 32b appears in this report: Entity in Figure 2, Alien in Figure 3, Spaceship in Figures 8 and 9, and Weapon in Figure 10. The three remaining classes are shown below. Each attribute and operation of the diagram appears in the code with the same name, type and visibility, and the full code of every class is in the `src` folder of the submitted project.
+
+`src/holdtheorbit/entities/KamikazeAlien.java` (lines 5–43)
+
+```java
+public class KamikazeAlien extends Alien {
+
+    private static final double TURN_SPEED = 1.6;
+    private static final double DIVE_DISTANCE = 450;
+    private static final double DIVE_BOOST = 1.9;
+
+    private final Animation animation;
+    private final Entity target;
+
+    public KamikazeAlien(double x, double y, int width, int height,
+                         Animation animation, double speed, int earthLine,
+                         int screenRight, Entity target) {
+        super(x, y, width, height, 1, speed, earthLine, screenRight);
+        this.animation = animation;
+        this.target = target;
+    }
+
+    @Override
+    public void moveStep() {
+        if (isFrozen()) {
+            super.moveStep();
+            return;
+        }
+        double myCenter = getY() + getHeight() / 2.0;
+        double targetCenter = target.getY() + target.getHeight() / 2.0;
+        double dy = targetCenter - myCenter;
+        if (dy > TURN_SPEED)       { dy = TURN_SPEED; }
+        else if (dy < -TURN_SPEED) { dy = -TURN_SPEED; }
+
+        boolean diving = getX() - (target.getX() + target.getWidth()) < DIVE_DISTANCE;
+        double dx = diving ? getSpeedValue() * DIVE_BOOST : getSpeedValue();
+        move(-dx, dy);
+    }
+
+    @Override
+    protected Animation activeAnimation() {
+        return animation;
+    }
+}
+```
+
+*Figure 36. KamikazeAlien overrides moveStep() and implements activeAnimation().*
+
+`src/holdtheorbit/entities/BossAlien.java` (lines 10–27)
+
+```java
+public class BossAlien extends Alien implements MiniSpawner {
+
+    private final Animation animation;
+    private final List<Alien> pendingChildren;
+
+    private final double patrolCenterY;
+    private final double patrolRange;
+    private double phase;
+
+    private final double holdX;
+    private boolean arrived;
+
+    private final MiniFactory miniFactory;
+    private int spawnTimer;
+    private static final int SPAWN_INTERVAL = 150;
+    private static final int BOSS_HEALTH = 40;
+
+    private boolean pickupSpawned;
+```
+
+*Figure 37a. BossAlien extends Alien; BOSS_HEALTH is a static constant.*
+
+`src/holdtheorbit/entities/BossAlien.java` (lines 99–106)
+
+```java
+    @Override
+    protected Animation activeAnimation() { return animation; }
+
+    @Override
+    public boolean isBoss() { return true; }
+
+    @Override
+    public boolean dropsPickup() { return true; }
+```
+
+*Figure 37b. BossAlien overrides dropsPickup() and the other hooks.*
+
+`src/holdtheorbit/components/Shield.java` (lines 8–28)
+
+```java
+public class Shield {
+
+    private int hitsRemaining;
+    private double pulse;
+
+    public Shield(int hits) {
+        this.hitsRemaining = hits;
+        this.pulse = 0;
+    }
+
+    public boolean isActive() {
+        return hitsRemaining > 0;
+    }
+
+    public boolean absorbHit() {
+        if (hitsRemaining > 0) {
+            hitsRemaining--;
+            return true;
+        }
+        return false;
+    }
+```
+
+*Figure 38. Shield, the optional part aggregated by Spaceship.*
+
+The link also works in the other direction. In the real classes there are a few more private fields than in the diagram, for example the timers and lists an alien uses for shooting. We left them out on purpose, so that the diagram shows the design and stays readable. Every member that **is** in the diagram exists in the code with exactly the same signature.
+
 ### Sequence diagram
 
-The sequence diagram shows the objects talking to each other during one collision check. The collision manager never asks which kind of bolt or alien it has; every call is a general method, and each object reacts according to its own class.
+The sequence diagram shows the objects talking to each other during one collision check.
 
-<p align="center"><img src="docs/report/diagrams/sequence.png" width="90%" alt="Figure 33. A piercing bolt hits an armored alien."></p>
+<p align="center"><img src="docs/report/diagrams/sequence.png" width="90%" alt="Figure 39. A piercing bolt hits an armored alien."></p>
 
-<p align="center"><em>Figure 33. A piercing bolt hits an armored alien.</em></p>
+<p align="center"><em>Figure 39. A piercing bolt hits an armored alien.</em></p>
+
+- The lifelines are the four objects involved: the game screen, the `CollisionManager`, one `PiercingProjectile` and one `ArmoredAlien`. A box on a lifeline (activation) shows when that object is working.
+- The **loop** fragment with the guard `[each bolt × alien]` shows that the collision manager tests every bolt against every alien.
+- Solid arrows are method calls and dashed arrows are return values. `canHit()` and `onHitTarget()` are declared in `Projectile`, but the overridden versions in `PiercingProjectile` run. This is dynamic binding: the collision manager never checks which kind of bolt or alien it has. Each object reacts according to its own class.
+- The self-messages show work an object does inside itself. The alien flashes and loses health, and the piercing bolt remembers the alien (so it never hits the same alien twice) and counts down how many more aliens it can pass through.
 
 ### State diagram
 
 The state diagram shows how the player moves between the screens and, inside the game screen, between playing, paused, game over and name entry.
 
-<p align="center"><img src="docs/report/diagrams/states.png" width="90%" alt="Figure 34. Screens and game states."></p>
+<p align="center"><img src="docs/report/diagrams/states.png" width="90%" alt="Figure 40. Screens and game states."></p>
 
-<p align="center"><em>Figure 34. Screens and game states.</em></p>
+<p align="center"><em>Figure 40. Screens and game states.</em></p>
+
+- Each transition is labelled with the event that causes it and, where needed, a guard in square brackets. **Start [rules valid]** has a guard because `RuleEngine` throws `InvalidRuleException` for a duplicate rule. The game then stays in the rule builder and shows the error.
+- The **Game screen** is a composite state, because Playing, Paused, Game over and Name entry all belong to the same `GameScreen` object. Inside it they are stored in the private fields `paused`, `gameOver` and `enteringName`.
+- Moving between the main menu, the rule builder and the game screen means replacing the active `Screen` object in `ScreenManager`. This is the State design pattern, so each state in the diagram matches a class in the code.
+- Name entry is reached only with the guard **[score in top 5]**, and pressing Enter saves the score to the file before returning to Game over.
 
 ### Structure overview
 
-The structure diagrams shown in the sections above are collected here: [entity hierarchy](docs/report/diagrams/entities.png), [interfaces](docs/report/diagrams/interfaces.png), [composition](docs/report/diagrams/composition.png), [rule system](docs/report/diagrams/rules.png) and [exceptions](docs/report/diagrams/exceptions.png). Blue boxes are abstract classes, green boxes are interfaces, orange boxes are our exceptions. A solid line with a hollow triangle means `extends`, a dashed line with a hollow triangle means `implements`, and a filled diamond means the class at the diamond end **has** the other one (composition).
+The remaining diagrams summarize the structures already discussed. Abstract classes and interfaces are marked with the stereotypes «abstract» and «interface», and their names are in italics. A solid line with a hollow triangle means `extends`, a dashed line with a hollow triangle means `implements`, and a filled diamond means the class at the diamond end **has** the other one (composition).
+
+<p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 41. Entity cluster: inheritance."></p>
+
+<p align="center"><em>Figure 41. Entity cluster: inheritance.</em></p>
+
+Every object on screen extends Entity. Alien and Projectile are abstract middle levels, because they hold the code that all aliens or all bolts share. PiercingProjectile extends PlayerProjectile, which gives three levels of inheritance.
+
+<p align="center"><img src="docs/report/diagrams/interfaces.png" width="90%" alt="Figure 42. Entity cluster: interfaces and multityping."></p>
+
+<p align="center"><em>Figure 42. Entity cluster: interfaces and multityping.</em></p>
+
+The interfaces describe abilities, not families. An Alien is at the same time Movable, Destructible and Shooter, while Earth is only Destructible. Small interfaces let a class take only the abilities it really has.
+
+<p align="center"><img src="docs/report/diagrams/composition.png" width="90%" alt="Figure 43. Composition around the spaceship."></p>
+
+<p align="center"><em>Figure 43. Composition around the spaceship.</em></p>
+
+The Spaceship is built from parts that can be exchanged at run time: one of three weapons, a shield, its own list of bolts and one timed upgrade. Each part has its own hierarchy, so a new weapon or power-up is a new class and Spaceship does not change.
+
+<p align="center"><img src="docs/report/diagrams/rules.png" width="90%" alt="Figure 44. Rule system."></p>
+
+<p align="center"><em>Figure 44. Rule system.</em></p>
+
+A Rule has one Trigger and one Effect, and the RuleEngine has a list of rules. Triggers read only the read-only `GameState`, and effects change the game only through `GameContext`. New triggers and effects are added as new classes that implement the two interfaces (Open/Closed principle).
+
+<p align="center"><img src="docs/report/diagrams/exceptions.png" width="90%" alt="Figure 45. Exception cluster."></p>
+
+<p align="center"><em>Figure 45. Exception cluster.</em></p>
+
+Both of our exceptions extend `GameException`, which extends Java’s `Exception`, so they are checked. The dashed arrows show which class throws each one: `ResourceLoader` when an image or sound cannot be loaded, and `RuleEngine` when a rule is invalid.
 
 ---
 
