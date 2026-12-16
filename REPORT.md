@@ -101,7 +101,7 @@ The table shows where the course learning outcomes are applied in this project.
 | I6. Compare different implementations | Section 5 (inheritance versus composition), Section 9 (type check replaced by polymorphism) |
 | I7. Apply OOP to a problem of our choice | The whole game, Sections 9 to 13 |
 
-Each section ends with two short notes, shown in blue boxes: one from the point of view of the **creator programmer** (the person who writes the class) and one from the point of view of the **user programmer** (the person who uses the class from other code).
+Each section ends with two short notes: one from the point of view of the **creator programmer** (the person who writes the class) and one from the point of view of the **user programmer** (the person who uses the class from other code).
 
 ---
 
@@ -248,9 +248,9 @@ The damage rules are needed by several callers: alien bolts, kamikaze crashes an
 
 **Definition.** Inheritance lets a new class (the subclass) be built from an existing class (the superclass) with `extends`. The subclass receives all the superclass’s fields and methods and only adds or changes what is different. It expresses an “is-a” relationship: a KamikazeAlien **is an** Alien, and an Alien **is an** Entity. Because the subclass sees how the superclass works inside, this kind of reuse is also called **white-box reuse**.
 
-<p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 5. The entity hierarchy. Abstract classes are shown in blue."></p>
+<p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 5. The entity hierarchy. Abstract classes are marked «abstract» and their names are in italics."></p>
 
-<p align="center"><em>Figure 5. The entity hierarchy. Abstract classes are shown in blue.</em></p>
+<p align="center"><em>Figure 5. The entity hierarchy. Abstract classes are marked «abstract» and their names are in italics.</em></p>
 
 `Entity` holds what every object on screen has in common: position, size, alive flag and bounding box. `Alien` adds health, speed, the hit flash, freezing and shooting. Each concrete alien then adds only its own detail: `ArmoredAlien` changes its picture as it loses health, `KamikazeAlien` overrides `moveStep()` to aim at the ship’s height and dive, and `BossAlien` patrols and releases mini-aliens.
 
@@ -1273,7 +1273,7 @@ The state diagram shows how the player moves between the screens and, inside the
 
 ### Structure overview
 
-The remaining diagrams summarize the structures already discussed. Blue boxes are abstract classes, green boxes are interfaces, orange boxes are our exceptions. A solid line with a hollow triangle means `extends`, a dashed line with a hollow triangle means `implements`, and a filled diamond means the class at the diamond end **has** the other one (composition).
+The remaining diagrams summarize the structures already discussed. Abstract classes and interfaces are marked with the stereotypes «abstract» and «interface», and their names are in italics. A solid line with a hollow triangle means `extends`, a dashed line with a hollow triangle means `implements`, and a filled diamond means the class at the diamond end **has** the other one (composition).
 
 <p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 41. Entity cluster: inheritance."></p>
 
