@@ -18,7 +18,6 @@
 
 - [Introduction](#introduction)
 - [System Overview](#system-overview)
-- [Why Java, and How It Maps to C#](#why-java-and-how-it-maps-to-c)
 - [OOP Concepts Used](#oop-concepts-used)
 - [1. Information Hiding](#1-information-hiding)
 - [2. Encapsulation](#2-encapsulation)
@@ -47,7 +46,7 @@
 
 <p align="center"><em>Figure 1. A match in progress: ship and Earth health bars, kamikaze aliens and the piercing laser.</em></p>
 
-The project was made for the **Object-Oriented Programming** course at the Faculty of Informatics and Digital Technologies, University of Rijeka, as the practical project of the final exam. The course is taught in C#; for this project we chose our own topic and wrote it in Java. The section “Why Java, and How It Maps to C#” explains the choice and shows the C# equivalent of every Java construct we use. On top of a basic shooter the game adds five alien types, a boss every fifth wave, four power-ups, an Earth health bar, a difficulty level that adapts to the player after every wave, a saved top-5 leaderboard, and a **rule builder** where the player programs the game before a match with rules such as “WHEN my health drops to 2, DO heal 3”.
+The project was made for the **Object-Oriented Programming** course at the Faculty of Informatics and Digital Technologies, University of Rijeka, as the practical project of the final exam. As required for our project, it is written in Java. On top of a basic shooter the game adds five alien types, a boss every fifth wave, four power-ups, an Earth health bar, a difficulty level that adapts to the player after every wave, a saved top-5 leaderboard, and a **rule builder** where the player programs the game before a match with rules such as “WHEN my health drops to 2, DO heal 3”.
 
 The main goal of the project was not only to make the game playable, but to use it as a complete example of object-oriented design. Every feature was placed in a class with one clear job, and the sections of this report explain which OOP principle each part of the code applies, how it works, and why we chose it.
 
@@ -72,32 +71,6 @@ The program has 93 classes and about 4,100 lines of code, grouped in one root pa
 | score, audio, util | High scores file, music, and helpers (generic entity manager, animation, image effects) |
 
 At run time the flow is simple. `Main` loads the first asset and starts `Game`, which opens the window. A separate thread runs the **game loop**, which 60 times per second asks the current screen to update its objects and then repaints the panel. The `ScreenManager` decides which screen (menu, rule builder or game) receives the update, drawing and keyboard calls.
-
----
-
-## Why Java, and How It Maps to C#
-
-The lectures and exercises of the course use C# and .NET, while Hold the Orbit is written in Java. We chose Java for three practical reasons. First, Java 17 with Swing needs nothing except a JDK: the game has no external libraries and runs the same on Windows, Linux and macOS. Second, Swing gives us a drawing surface (`JPanel` with `Graphics2D`) and keyboard events, which is all a 2D game needs. Third, and most important for this course, Java and C# are both class-based object-oriented languages with the same core ideas: classes and objects, access modifiers, constructors, single inheritance of classes, multiple interfaces, abstract classes, generics and exceptions. Every concept in this report therefore applies to C# in the same way; only the syntax changes.
-
-The table shows the C# equivalent of each Java construct used in the project.
-
-| Concept | Java (our code) | C# equivalent |
-|---|---|---|
-| Inheritance | `class Alien extends Entity` | `class Alien : Entity` |
-| Interfaces | `class Alien extends Entity implements Movable, Destructible` | `class Alien : Entity, IMovable, IDestructible` |
-| Abstract class and method | `abstract class Entity`, `abstract void update();` | the same keyword: `abstract` |
-| Calling the parent constructor | `super(x, y, width, height);` | `: base(x, y, width, height)` |
-| Overriding | every method can be overridden; `@Override` is a check for the compiler | the parent method must be `virtual` (or `abstract`), the child writes `override` |
-| Reading private data | private field with a getter, e.g. `getHealth()` | a property, e.g. `public int Health { get; private set; }` |
-| Constants | `static final int BOSS_HEALTH = 40;` | `const int BossHealth = 40;` or `static readonly` |
-| Generics with a bound | `EntityManager<T extends Entity>` | `EntityManager<T> where T : Entity` |
-| Exceptions | checked exceptions must be declared with `throws` | all exceptions are unchecked; no `throws` clause |
-| Closing files safely | try-with-resources | the `using` statement |
-| Plugging in behaviour | interfaces such as `Trigger` and `Effect`, lambdas | interfaces, or delegates and events |
-| GUI | Swing: `JFrame`, `JPanel`, `Graphics2D` | Windows Forms or WPF |
-| Threads | `Thread` running a `Runnable` | `Thread` or `Task` |
-
-Two differences matter for the OOP design. In Java every non-static, non-final method is virtual by default, so dynamic binding (Section 6) works without extra keywords, while C# requires `virtual` and `override`. And Java has **checked** exceptions, so the compiler forces us to handle `AssetLoadException` and `InvalidRuleException` (Section 8); in C# the same classes would extend `Exception` but the compiler would not force the handling.
 
 ---
 
