@@ -20,8 +20,7 @@
 
 <p align="center">
   <a href="docs/Hold-the-Orbit-Project-Report.pdf"><b>Project report (PDF)</b></a> ·
-  <a href="REPORT.md"><b>Report on GitHub</b></a> ·
-  <a href="docs/Hold-the-Orbit-Presentation.pdf"><b>Presentation (PDF)</b></a>
+  <a href="REPORT.md"><b>Report on GitHub</b></a>
 </p>
 
 ---
@@ -204,14 +203,14 @@ hold-the-orbit/
 │   ├── audio/          background music
 │   └── util/           generic entity manager, animation, image helpers
 ├── resources/          sprites, background, music, highscores.txt
-└── docs/               report, presentation, screenshots and UML diagrams
+└── docs/               report, screenshots and UML diagrams
 ```
 
 ---
 
 ## Team
 
-Hold the Orbit is a two-person project. We planned the design together, wrote the code together and share the credit for the game, the report and the presentation equally.
+Hold the Orbit is a two-person project. We planned the design together, wrote the code together and share the credit for the game and the report equally.
 
 | Name | GitHub |
 |---|---|
