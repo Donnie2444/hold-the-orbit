@@ -1,13 +1,24 @@
 <h1 align="center">Hold the Orbit</h1>
 
 <p align="center">
-  <b>A 2D space shooter built as a complete example of object-oriented design.</b><br>
-  Java 17 · Swing · no external libraries
+  <b>Defend Earth from waves of aliens, and program the game's rules yourself.</b><br>
+  A 2D space shooter built as a complete example of object-oriented design.
 </p>
 
 <p align="center">
-  <img src="docs/report/gameplay.jpg" width="85%" alt="Hold the Orbit: the ship defends Earth with the piercing laser">
+  A two-person project by
+  <a href="https://github.com/Donnie2444"><b>Adonay Samson Gebrewold</b></a> and
+  <a href="https://github.com/nanbont"><b>Nanbon Tadele Alemu</b></a><br>
+  Object-Oriented Programming · Faculty of Informatics and Digital Technologies, University of Rijeka
 </p>
+
+<p align="center">
+  <img src="docs/report/gameplay.jpg" width="90%" alt="Hold the Orbit: the ship defends Earth with the piercing laser">
+</p>
+
+<!-- Gameplay GIF goes here, for example:
+<p align="center"><img src="docs/gameplay.gif" width="90%" alt="Gameplay"></p>
+-->
 
 <p align="center">
   <a href="docs/Hold-the-Orbit-Project-Report.pdf"><b>Project report (PDF)</b></a> ·
@@ -19,7 +30,7 @@
 
 ## About the project
 
-Hold the Orbit was made for the **Object-Oriented Programming** course at the Faculty of Informatics and Digital Technologies, University of Rijeka.
+Hold the Orbit was made for the **Object-Oriented Programming** course at the Faculty of Informatics and Digital Technologies, University of Rijeka. It is a two-person project: we designed, programmed and documented it together.
 
 The player's ship guards the left side of space while waves of aliens fly in from the right. The ship fires on its own, so the challenge is where you place it. Dodge enemy fire, line up your shots, and stop the aliens before they reach Earth. Earth has its own health bar, and the match ends when either the ship or Earth runs out of health.
 
@@ -32,7 +43,7 @@ The game was designed so that every feature lives in a class with one clear job.
 | **Language** | Java 17, Swing for the window and drawing |
 | **Size** | 93 classes, about 4,100 lines, 13 packages |
 | **Dependencies** | None, only the JDK |
-| **Team** | Adonay Samson Gebrewold, Nanbon Tadele Alemu |
+| **Team** | [Adonay Samson Gebrewold](https://github.com/Donnie2444) and [Nanbon Tadele Alemu](https://github.com/nanbont) |
 
 ---
 
@@ -202,13 +213,15 @@ hold-the-orbit/
 
 ## Team
 
+Hold the Orbit is a two-person project. We planned the design together, wrote the code together and share the credit for the game, the report and the presentation equally.
+
 | Name | GitHub |
 |---|---|
-| Adonay Samson Gebrewold | [@Donnie2444](https://github.com/Donnie2444) |
-| Nanbon Tadele Alemu | [@nanbont](https://github.com/nanbont) |
+| Adonay Samson Gebrewold | [github.com/Donnie2444](https://github.com/Donnie2444) |
+| Nanbon Tadele Alemu | [github.com/nanbont](https://github.com/nanbont) |
 
-Faculty of Informatics and Digital Technologies, University of Rijeka.
-Course: Object-Oriented Programming. Course instructor: Assoc. Prof. Miran Pobar, PhD.
+Course: Object-Oriented Programming, Faculty of Informatics and Digital Technologies, University of Rijeka.
+Course instructor: Assoc. Prof. Miran Pobar, PhD.
 
 ## License
 
