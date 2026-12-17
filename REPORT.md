@@ -32,6 +32,7 @@
 - [11. Sound](#11-sound)
 - [12. Concurrency: the Game Loop](#12-concurrency-the-game-loop)
 - [13. Graphical User Interface](#13-graphical-user-interface)
+- [14. Unit Testing](#14-unit-testing)
 - [UML Diagrams](#uml-diagrams)
 - [User Guide](#user-guide)
 - [Conclusion](#conclusion)
@@ -85,6 +86,7 @@ The following object-oriented concepts are applied in the project. Each one has 
 - Subtyping and multityping
 - Exception handling with our own checked exceptions
 - Rule customizability and the Open/Closed principle
+- Unit tests built on our own abstract TestCase class
 - File I/O, sound, concurrency and the Swing GUI
 
 ### Course learning outcomes covered
@@ -94,12 +96,12 @@ The table shows where the course learning outcomes are applied in this project.
 | Outcome | Where in this report |
 |---|---|
 | I1. Explain class, object, data privacy, encapsulation, constructors, relationships, hierarchy, abstraction, inheritance, polymorphism | Sections 1 to 7 |
-| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 32a and 32b) and their Java code (Figures 2, 3, 8 to 10 and 34 to 36) |
+| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 33a and 33b) and their Java code (Figures 2, 3, 8 to 10 and 35 to 37) |
 | I3. Implement classes with constructors, attributes and methods | Sections 1 and 2 (Entity, Alien, Spaceship) |
-| I4. Model encapsulation, association, hierarchy, inheritance, overloading and polymorphism in a class diagram | UML Diagrams: class diagrams (Figures 32a, 32b and 39 to 43), activity diagram (Figure 33), sequence and state diagrams (Figures 37 and 38) |
+| I4. Model encapsulation, association, hierarchy, inheritance, overloading and polymorphism in a class diagram | UML Diagrams: class diagrams (Figures 5, 7, 16, 17, 23, 33a and 33b), activity diagram (Figure 34), sequence and state diagrams (Figures 38 and 39) |
 | I5. Implement association, hierarchy, inheritance, overloading, overriding and polymorphism | Sections 3, 5 and 6 |
 | I6. Compare different implementations | Section 5 (inheritance versus composition), Section 9 (type check replaced by polymorphism) |
-| I7. Apply OOP to a problem of our choice | The whole game, Sections 9 to 13 |
+| I7. Apply OOP to a problem of our choice | The whole game, Sections 9 to 13, and the unit tests in Section 14 |
 
 Each section ends with two short notes: one from the point of view of the **creator programmer** (the person who writes the class) and one from the point of view of the **user programmer** (the person who uses the class from other code).
 
@@ -1083,21 +1085,103 @@ Visual feedback was added to make the game easier to read: aliens flash white fo
 
 ---
 
+## 14. Unit Testing
+
+**Definition.** A unit test is a small piece of code that calls one class and checks that the result is what we expect. If a later change breaks the class, the test fails at once, before anyone plays the game.
+
+The project uses no external libraries, so instead of a test framework we wrote a small one ourselves in the folder `test/`. The abstract class `TestCase` holds the shared logic: it runs a test, counts the checks and collects the failures. Each test group is a subclass that only implements `getName()` and `run()`. This is the same **Template Method** idea used in the game: the parent controls the steps and each child fills in the details. `TestRunner` keeps all groups in one array of type `TestCase` and calls `execute()` on each of them, which is inclusion polymorphism again.
+
+`test/holdtheorbit/tests/RuleTest.java` (lines 9–49)
+
+```java
+public class RuleTest extends TestCase {
+
+    /** Test double: an Effect that only counts how often it was applied. */
+    private static class CountingEffect implements Effect {
+        private int applied;
+
+        @Override
+        public void apply(GameContext context) {
+            applied++;
+        }
+
+        @Override
+        public String getName() {
+            return "Count";
+        }
+    }
+
+    @Override
+    public String getName() {
+        return "A one-shot rule fires once and re-arms";
+    }
+
+    private static GameState health(int h) {
+        return new GameState(0, h, 5, false, 0, 0, 1280);
+    }
+
+    @Override
+    protected void run() {
+        CountingEffect effect = new CountingEffect();
+        Rule rule = new Rule(new LowHealthTrigger(2), effect, true);
+
+        rule.evaluate(health(5), null);
+        checkEquals(0, effect.applied, "nothing happens while the condition is false");
+        rule.evaluate(health(2), null);
+        checkEquals(1, effect.applied, "the effect runs when the condition becomes true");
+        rule.evaluate(health(1), null);
+        checkEquals(1, effect.applied, "a one-shot rule does not fire again while still true");
+        rule.evaluate(health(4), null);
+        rule.evaluate(health(2), null);
+        checkEquals(2, effect.applied, "the rule re-arms after the condition was false");
+    }
+```
+
+*Figure 32. RuleTest replaces the real effect with a small test class that implements Effect.*
+
+Figure 32 shows why the interfaces from Section 9 also help testing. `Rule` depends only on the `Effect` interface, so the test gives it a `CountingEffect` that just counts how often it was applied. The test does not need a spaceship, aliens or a window. It checks that a one-shot rule fires once, does not fire again while the condition stays true, and fires again after the condition was false.
+
+| Test group | What it checks |
+|---|---|
+| ShieldTest | A shield absorbs exactly its number of hits and then stops. |
+| TriggerTest | Kill streak and low health triggers read the GameState correctly. |
+| RuleTest | A one-shot rule fires once and re-arms (Figure 32). |
+| RuleEngineTest | A duplicate rule throws InvalidRuleException and is not added. |
+| ScoreEntryTest | A score is written to a line of text and read back; broken lines are ignored. |
+| HighScoreStoreTest | Only the top five scores are kept, in order, and they survive saving and loading. |
+| DifficultyControllerTest | The level goes up after an easy wave and always stays between 1 and 12. |
+| ResourceLoaderTest | A missing image throws our own checked AssetLoadException. |
+
+The tests are run from the project folder with:
+
+```bash
+javac -d out $(find src test -name "*.java")
+java -cp out holdtheorbit.tests.TestRunner
+```
+
+All 8 test groups pass, with 42 checks in total. The runner ends with exit code 1 if any check fails, so it can also be used in an automatic build.
+
+> **From the creator programmer’s view.** When I change the rule engine or the high-score file, I run the tests and know at once if something broke.
+
+> **From the user programmer’s view.** The tests also show how each class is meant to be used, with short and readable examples.
+
+---
+
 ## UML Diagrams
 
-This chapter contains the two diagrams required by the project task, the **class diagram** (Figures 32a and 32b) and the **activity diagram** (Figure 33). Each one is followed by an explanation of why we used each relationship, multiplicity and branch. After them comes the link between the class diagram and the Java code, then a sequence diagram, a state diagram and overview diagrams of the remaining structures. All diagrams use the standard UML notation from the course.
+This chapter contains the two diagrams required by the project task, the **class diagram** (Figures 33a and 33b) and the **activity diagram** (Figure 34). Each one is followed by an explanation of why we used each relationship, multiplicity and branch. After them comes the link between the class diagram and the Java code, then a sequence diagram and a state diagram. Smaller diagrams of the other structures are in the sections that discuss them (Figures 5, 7, 16, 17 and 23). All diagrams use the standard UML notation from the course.
 
 ### Class diagram with members
 
 The class diagram shows the core classes in full UML notation: each class has a compartment for attributes and one for methods, with their types and visibility (`+` public, `-` private, `#` protected). Static (class) attributes are underlined and abstract classes and methods are in italics.
 
-<p align="center"><img src="docs/report/diagrams/uml_members1.png" width="90%" alt="Figure 32a. The entity hierarchy with attributes, methods and visibility."></p>
+<p align="center"><img src="docs/report/diagrams/uml_members1.png" width="90%" alt="Figure 33a. The entity hierarchy with attributes, methods and visibility."></p>
 
-<p align="center"><em>Figure 32a. The entity hierarchy with attributes, methods and visibility.</em></p>
+<p align="center"><em>Figure 33a. The entity hierarchy with attributes, methods and visibility.</em></p>
 
-<p align="center"><img src="docs/report/diagrams/uml_members2.png" width="90%" alt="Figure 32b. The spaceship with its weapon (composition) and shield (aggregation)."></p>
+<p align="center"><img src="docs/report/diagrams/uml_members2.png" width="90%" alt="Figure 33b. The spaceship with its weapon (composition) and shield (aggregation)."></p>
 
-<p align="center"><em>Figure 32b. The spaceship with its weapon (composition) and shield (aggregation).</em></p>
+<p align="center"><em>Figure 33b. The spaceship with its weapon (composition) and shield (aggregation).</em></p>
 
 #### Explanation of the class diagram
 
@@ -1114,9 +1198,9 @@ The class diagram shows the core classes in full UML notation: each class has a 
 
 The activity diagram models the most important process of the program: what happens in **one update step** of the game screen. The game loop calls `GameScreen.update()` 60 times per second, and after each step `GamePanel` repaints the window.
 
-<p align="center"><img src="docs/report/diagrams/activity.png" width="90%" alt="Figure 33. Activity diagram of one update step of the game screen."></p>
+<p align="center"><img src="docs/report/diagrams/activity.png" width="90%" alt="Figure 34. Activity diagram of one update step of the game screen."></p>
 
-<p align="center"><em>Figure 33. Activity diagram of one update step of the game screen.</em></p>
+<p align="center"><em>Figure 34. Activity diagram of one update step of the game screen.</em></p>
 
 #### Explanation of the activity diagram
 
@@ -1146,7 +1230,7 @@ The project task asks for the code of the classes in the class diagram and for a
 | Two operations with the same name | overloaded methods | `fire(x, y)` and `fire(n, x, y)` in Weapon |
 | Dashed arrow (dependency) | a method that uses or throws the other type | `ResourceLoader` throws `AssetLoadException` |
 
-The code of every class in Figures 32a and 32b appears in this report: Entity in Figure 2, Alien in Figure 3, Spaceship in Figures 8 and 9, and Weapon in Figure 10. The three remaining classes are shown below. Each attribute and operation of the diagram appears in the code with the same name, type and visibility, and the full code of every class is in the `src` folder of the submitted project.
+The code of every class in Figures 33a and 33b appears in this report: Entity in Figure 2, Alien in Figure 3, Spaceship in Figures 8 and 9, and Weapon in Figure 10. The three remaining classes are shown below. Each attribute and operation of the diagram appears in the code with the same name, type and visibility, and the full code of every class is in the `src` folder of the submitted project.
 
 `src/holdtheorbit/entities/KamikazeAlien.java` (lines 5–43)
 
@@ -1192,7 +1276,7 @@ public class KamikazeAlien extends Alien {
 }
 ```
 
-*Figure 34. KamikazeAlien overrides moveStep() and implements activeAnimation().*
+*Figure 35. KamikazeAlien overrides moveStep() and implements activeAnimation().*
 
 `src/holdtheorbit/entities/BossAlien.java` (lines 10–27)
 
@@ -1217,7 +1301,7 @@ public class BossAlien extends Alien implements MiniSpawner {
     private boolean pickupSpawned;
 ```
 
-*Figure 35a. BossAlien extends Alien; BOSS_HEALTH is a static constant.*
+*Figure 36a. BossAlien extends Alien; BOSS_HEALTH is a static constant.*
 
 `src/holdtheorbit/entities/BossAlien.java` (lines 99–106)
 
@@ -1232,7 +1316,7 @@ public class BossAlien extends Alien implements MiniSpawner {
     public boolean dropsPickup() { return true; }
 ```
 
-*Figure 35b. BossAlien overrides dropsPickup() and the other hooks.*
+*Figure 36b. BossAlien overrides dropsPickup() and the other hooks.*
 
 `src/holdtheorbit/components/Shield.java` (lines 8–28)
 
@@ -1260,7 +1344,7 @@ public class Shield {
     }
 ```
 
-*Figure 36. Shield, the optional part aggregated by Spaceship.*
+*Figure 37. Shield, the optional part aggregated by Spaceship.*
 
 The link also works in the other direction. In the real classes there are a few more private fields than in the diagram, for example the timers and lists an alien uses for shooting. We left them out on purpose, so that the diagram shows the design and stays readable. Every member that **is** in the diagram exists in the code with exactly the same signature.
 
@@ -1268,9 +1352,9 @@ The link also works in the other direction. In the real classes there are a few 
 
 The sequence diagram shows the objects talking to each other during one collision check.
 
-<p align="center"><img src="docs/report/diagrams/sequence.png" width="90%" alt="Figure 37. A piercing bolt hits an armored alien."></p>
+<p align="center"><img src="docs/report/diagrams/sequence.png" width="90%" alt="Figure 38. A piercing bolt hits an armored alien."></p>
 
-<p align="center"><em>Figure 37. A piercing bolt hits an armored alien.</em></p>
+<p align="center"><em>Figure 38. A piercing bolt hits an armored alien.</em></p>
 
 - The lifelines are the four objects involved: the game screen, the `CollisionManager`, one `PiercingProjectile` and one `ArmoredAlien`. A box on a lifeline (activation) shows when that object is working.
 - The **loop** fragment with the guard `[each bolt × alien]` shows that the collision manager tests every bolt against every alien.
@@ -1281,48 +1365,14 @@ The sequence diagram shows the objects talking to each other during one collisio
 
 The state diagram shows how the player moves between the screens and, inside the game screen, between playing, paused, game over and name entry.
 
-<p align="center"><img src="docs/report/diagrams/states.png" width="90%" alt="Figure 38. Screens and game states."></p>
+<p align="center"><img src="docs/report/diagrams/states.png" width="90%" alt="Figure 39. Screens and game states."></p>
 
-<p align="center"><em>Figure 38. Screens and game states.</em></p>
+<p align="center"><em>Figure 39. Screens and game states.</em></p>
 
 - Each transition is labelled with the event that causes it and, where needed, a guard in square brackets. **Start [rules valid]** has a guard because `RuleEngine` throws `InvalidRuleException` for a duplicate rule. The game then stays in the rule builder and shows the error.
 - The **Game screen** is a composite state, because Playing, Paused, Game over and Name entry all belong to the same `GameScreen` object. Inside it they are stored in the private fields `paused`, `gameOver` and `enteringName`.
 - Moving between the main menu, the rule builder and the game screen means replacing the active `Screen` object in `ScreenManager`. This is the State design pattern, so each state in the diagram matches a class in the code.
 - Name entry is reached only with the guard **[score in top 5]**, and pressing Enter saves the score to the file before returning to Game over.
-
-### Structure overview
-
-The remaining diagrams summarize the structures already discussed. Abstract classes and interfaces are marked with the stereotypes «abstract» and «interface», and their names are in italics. A solid line with a hollow triangle means `extends`, a dashed line with a hollow triangle means `implements`, and a filled diamond means the class at the diamond end **has** the other one (composition).
-
-<p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 39. Entity cluster: inheritance."></p>
-
-<p align="center"><em>Figure 39. Entity cluster: inheritance.</em></p>
-
-Every object on screen extends Entity. Alien and Projectile are abstract middle levels, because they hold the code that all aliens or all bolts share. PiercingProjectile extends PlayerProjectile, which gives three levels of inheritance.
-
-<p align="center"><img src="docs/report/diagrams/interfaces.png" width="90%" alt="Figure 40. Entity cluster: interfaces and multityping."></p>
-
-<p align="center"><em>Figure 40. Entity cluster: interfaces and multityping.</em></p>
-
-The interfaces describe abilities, not families. An Alien is at the same time Movable, Destructible and Shooter, while Earth is only Destructible. Small interfaces let a class take only the abilities it really has.
-
-<p align="center"><img src="docs/report/diagrams/composition.png" width="90%" alt="Figure 41. Composition around the spaceship."></p>
-
-<p align="center"><em>Figure 41. Composition around the spaceship.</em></p>
-
-The Spaceship is built from parts that can be exchanged at run time: one of three weapons, a shield, its own list of bolts and one timed upgrade. Each part has its own hierarchy, so a new weapon or power-up is a new class and Spaceship does not change.
-
-<p align="center"><img src="docs/report/diagrams/rules.png" width="90%" alt="Figure 42. Rule system."></p>
-
-<p align="center"><em>Figure 42. Rule system.</em></p>
-
-A Rule has one Trigger and one Effect, and the RuleEngine has a list of rules. Triggers read only the read-only `GameState`, and effects change the game only through `GameContext`. New triggers and effects are added as new classes that implement the two interfaces (Open/Closed principle).
-
-<p align="center"><img src="docs/report/diagrams/exceptions.png" width="90%" alt="Figure 43. Exception cluster."></p>
-
-<p align="center"><em>Figure 43. Exception cluster.</em></p>
-
-Both of our exceptions extend `GameException`, which extends Java’s `Exception`, so they are checked. The dashed arrows show which class throws each one: `ResourceLoader` when an image or sound cannot be loaded, and `RuleEngine` when a rule is invalid.
 
 ---
 
@@ -1363,4 +1413,4 @@ The game must be started from the project folder because images, music and the h
 
 Hold the Orbit shows how the main object-oriented principles fit together in one complete program. Information hiding and encapsulation keep every object in a valid state. Inheritance and abstraction remove duplicated code across the entity hierarchy, while composition lets the ship change weapons and shields during play. The four kinds of polymorphism, together with small interfaces and multityping, let the game loop, the collision code and the rule engine work with any current or future type. Our own checked exceptions make errors visible and handled, and the rule builder follows the Open/Closed principle, so it can grow by adding classes instead of editing existing ones.
 
-Building the game this way made the later features (Earth health, the kamikaze alien, the piercing laser and the timed freeze rule) small additions instead of rewrites. As future work we would show file errors inside the game window instead of only on the error output, add sound effects through the same `SoundManager`, and add automated unit tests for the rule engine and collision code.
+Building the game this way made the later features (Earth health, the kamikaze alien, the piercing laser and the timed freeze rule) small additions instead of rewrites. As future work we would show file errors inside the game window instead of only on the error output, add sound effects through the same `SoundManager`, and extend the unit tests to the collision code.

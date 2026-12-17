@@ -94,6 +94,15 @@ javac -d out (Get-ChildItem -Path src -Recurse -Filter *.java).FullName
 java -cp out holdtheorbit.Main
 ```
 
+**Running the unit tests**
+
+The tests in `test/` need no extra library. They check the rule engine, triggers, shield, high-score file, adaptive difficulty and our own exceptions.
+
+```bash
+javac -d out $(find src test -name "*.java")
+java -cp out holdtheorbit.tests.TestRunner
+```
+
 ---
 
 ## How to play
@@ -202,6 +211,7 @@ hold-the-orbit/
 │   ├── score/          saved top-5 leaderboard
 │   ├── audio/          background music
 │   └── util/           generic entity manager, animation, image helpers
+├── test/holdtheorbit/tests/   unit tests and a small test runner (no external library)
 ├── resources/          sprites, background, music, highscores.txt
 └── docs/               report, screenshots and UML diagrams
 ```
