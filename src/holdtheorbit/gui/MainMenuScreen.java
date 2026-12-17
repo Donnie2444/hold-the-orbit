@@ -74,6 +74,7 @@ public class MainMenuScreen extends Screen {
         try {
             getManager().setScreen(factory.createGame(engine));
         } catch (AssetLoadException e) {
+            System.err.println("The game could not start: " + e.getMessage());
         }
     }
 }

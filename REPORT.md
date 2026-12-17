@@ -94,9 +94,9 @@ The table shows where the course learning outcomes are applied in this project.
 | Outcome | Where in this report |
 |---|---|
 | I1. Explain class, object, data privacy, encapsulation, constructors, relationships, hierarchy, abstraction, inheritance, polymorphism | Sections 1 to 7 |
-| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 32a and 32b) and their Java code (Figures 2, 3, 8 to 10 and 36 to 38) |
+| I2. Model classes with constructors, attributes and methods with visibility, using UML | UML Diagrams: class diagrams with members (Figures 32a and 32b) and their Java code (Figures 2, 3, 8 to 10 and 34 to 36) |
 | I3. Implement classes with constructors, attributes and methods | Sections 1 and 2 (Entity, Alien, Spaceship) |
-| I4. Model encapsulation, association, hierarchy, inheritance, overloading and polymorphism in a class diagram | UML Diagrams: class diagrams (Figures 32a, 32b and 41 to 45), activity diagram (Figure 35), sequence and state diagrams (Figures 39 and 40) |
+| I4. Model encapsulation, association, hierarchy, inheritance, overloading and polymorphism in a class diagram | UML Diagrams: class diagrams (Figures 32a, 32b and 39 to 43), activity diagram (Figure 33), sequence and state diagrams (Figures 37 and 38) |
 | I5. Implement association, hierarchy, inheritance, overloading, overriding and polymorphism | Sections 3, 5 and 6 |
 | I6. Compare different implementations | Section 5 (inheritance versus composition), Section 9 (type check replaced by polymorphism) |
 | I7. Apply OOP to a problem of our choice | The whole game, Sections 9 to 13 |
@@ -736,7 +736,7 @@ public class AssetLoadException extends GameException {
             Game game = new Game(background);
             game.start();
         } catch (AssetLoadException e) {
-            System.out.println("Failed to load game assets: " + e.getMessage());
+            System.err.println("Failed to load game assets: " + e.getMessage());
         }
     }
 }
@@ -907,7 +907,7 @@ The difficulty is customized automatically as well. After each wave `DifficultyC
 
 The top five scores are kept between sessions in the text file `resources/highscores.txt`. `HighScoreStore` reads the file when the game starts and writes it again whenever a new score qualifies. Each line is turned into a `ScoreEntry` object (name, score, wave), and `ScoreEntry` knows how to convert itself to and from a line of text.
 
-`src/holdtheorbit/score/HighScoreStore.java` (lines 26–56)
+`src/holdtheorbit/score/HighScoreStore.java` (lines 26–58)
 
 ```java
     private void load() {
@@ -928,6 +928,7 @@ The top five scores are kept between sessions in the text file `resources/highsc
                 }
             }
         } catch (IOException e) {
+            System.err.println("High scores could not be read: " + e.getMessage());
         }
         sortAndTrim();
     }
@@ -939,6 +940,7 @@ The top five scores are kept between sessions in the text file `resources/highsc
                 writer.newLine();
             }
         } catch (IOException e) {
+            System.err.println("High scores could not be saved: " + e.getMessage());
         }
     }
 ```
@@ -951,7 +953,7 @@ The readers and writers are opened in a **try-with-resources** statement, so the
 
 The topics proposed for the course keep their data in a local SQL database (SQL Server or SQLite). Our game only needs to keep five records of three values each (name, score and wave). They are read once when the game starts and written again only when a new score enters the top five. For this amount of data a text file is enough: it needs no database driver or server, so the game stays free of external libraries and runs anywhere with only a JDK. Because all file handling is inside `HighScoreStore`, moving to SQLite through JDBC later would change only this one class. The game screen would still call the same `qualifies(score)` and `addScore(entry)` methods.
 
-One limitation we are aware of: if reading or writing fails, the `IOException` is caught but not reported, so the player would not notice that a score was not saved. A future version should show a message or throw a `GameException`.
+If reading or writing fails, the `IOException` is caught and a short message is written to the error output (`System.err`). The game keeps running with the scores it already has, because a missing high-score file should never stop a match.
 
 > **From the creator programmer’s view.** All file handling is in one class. The file format could change (for example to CSV) without touching the game screen.
 
@@ -970,7 +972,7 @@ One limitation we are aware of: if reading or writing fails, the `IOException` i
         try {
             File file = new File(path);
             if (!file.exists()) {
-                System.out.println("MUSIC: not found " + file.getAbsolutePath());
+                System.err.println("MUSIC: not found " + file.getAbsolutePath());
                 return;
             }
             AudioInputStream stream = AudioSystem.getAudioInputStream(file);
@@ -979,12 +981,12 @@ One limitation we are aware of: if reading or writing fails, the `IOException` i
             musicClip.loop(Clip.LOOP_CONTINUOUSLY);
             musicClip.start();
         } catch (UnsupportedAudioFileException e) {
-            System.out.println("MUSIC: unsupported format (WAV only): " + e.getMessage());
+            System.err.println("MUSIC: unsupported format (WAV only): " + e.getMessage());
         } catch (IOException e) {
-            System.out.println("MUSIC: couldn't read file: " + e.getMessage());
+            System.err.println("MUSIC: couldn't read file: " + e.getMessage());
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException e) {
             // No sound device (e.g. WSL or a headless machine): play without music.
-            System.out.println("MUSIC: no audio device, playing without sound: " + e.getMessage());
+            System.err.println("MUSIC: no audio device, playing without sound: " + e.getMessage());
             musicClip = null;
         }
 ```
@@ -1083,7 +1085,7 @@ Visual feedback was added to make the game easier to read: aliens flash white fo
 
 ## UML Diagrams
 
-This chapter contains the two diagrams required by the project task, the **class diagram** (Figures 32a and 32b) and the **activity diagram** (Figure 35). Each one is followed by an explanation of why we used each relationship, multiplicity and branch. After them comes the link between the class diagram and the Java code, then a sequence diagram, a state diagram and overview diagrams of the remaining structures. All diagrams use the standard UML notation from the course.
+This chapter contains the two diagrams required by the project task, the **class diagram** (Figures 32a and 32b) and the **activity diagram** (Figure 33). Each one is followed by an explanation of why we used each relationship, multiplicity and branch. After them comes the link between the class diagram and the Java code, then a sequence diagram, a state diagram and overview diagrams of the remaining structures. All diagrams use the standard UML notation from the course.
 
 ### Class diagram with members
 
@@ -1112,9 +1114,9 @@ The class diagram shows the core classes in full UML notation: each class has a 
 
 The activity diagram models the most important process of the program: what happens in **one update step** of the game screen. The game loop calls `GameScreen.update()` 60 times per second, and after each step `GamePanel` repaints the window.
 
-<p align="center"><img src="docs/report/diagrams/activity.png" width="90%" alt="Figure 35. Activity diagram of one update step of the game screen."></p>
+<p align="center"><img src="docs/report/diagrams/activity.png" width="90%" alt="Figure 33. Activity diagram of one update step of the game screen."></p>
 
-<p align="center"><em>Figure 35. Activity diagram of one update step of the game screen.</em></p>
+<p align="center"><em>Figure 33. Activity diagram of one update step of the game screen.</em></p>
 
 #### Explanation of the activity diagram
 
@@ -1190,7 +1192,7 @@ public class KamikazeAlien extends Alien {
 }
 ```
 
-*Figure 36. KamikazeAlien overrides moveStep() and implements activeAnimation().*
+*Figure 34. KamikazeAlien overrides moveStep() and implements activeAnimation().*
 
 `src/holdtheorbit/entities/BossAlien.java` (lines 10–27)
 
@@ -1215,7 +1217,7 @@ public class BossAlien extends Alien implements MiniSpawner {
     private boolean pickupSpawned;
 ```
 
-*Figure 37a. BossAlien extends Alien; BOSS_HEALTH is a static constant.*
+*Figure 35a. BossAlien extends Alien; BOSS_HEALTH is a static constant.*
 
 `src/holdtheorbit/entities/BossAlien.java` (lines 99–106)
 
@@ -1230,7 +1232,7 @@ public class BossAlien extends Alien implements MiniSpawner {
     public boolean dropsPickup() { return true; }
 ```
 
-*Figure 37b. BossAlien overrides dropsPickup() and the other hooks.*
+*Figure 35b. BossAlien overrides dropsPickup() and the other hooks.*
 
 `src/holdtheorbit/components/Shield.java` (lines 8–28)
 
@@ -1258,7 +1260,7 @@ public class Shield {
     }
 ```
 
-*Figure 38. Shield, the optional part aggregated by Spaceship.*
+*Figure 36. Shield, the optional part aggregated by Spaceship.*
 
 The link also works in the other direction. In the real classes there are a few more private fields than in the diagram, for example the timers and lists an alien uses for shooting. We left them out on purpose, so that the diagram shows the design and stays readable. Every member that **is** in the diagram exists in the code with exactly the same signature.
 
@@ -1266,9 +1268,9 @@ The link also works in the other direction. In the real classes there are a few 
 
 The sequence diagram shows the objects talking to each other during one collision check.
 
-<p align="center"><img src="docs/report/diagrams/sequence.png" width="90%" alt="Figure 39. A piercing bolt hits an armored alien."></p>
+<p align="center"><img src="docs/report/diagrams/sequence.png" width="90%" alt="Figure 37. A piercing bolt hits an armored alien."></p>
 
-<p align="center"><em>Figure 39. A piercing bolt hits an armored alien.</em></p>
+<p align="center"><em>Figure 37. A piercing bolt hits an armored alien.</em></p>
 
 - The lifelines are the four objects involved: the game screen, the `CollisionManager`, one `PiercingProjectile` and one `ArmoredAlien`. A box on a lifeline (activation) shows when that object is working.
 - The **loop** fragment with the guard `[each bolt × alien]` shows that the collision manager tests every bolt against every alien.
@@ -1279,9 +1281,9 @@ The sequence diagram shows the objects talking to each other during one collisio
 
 The state diagram shows how the player moves between the screens and, inside the game screen, between playing, paused, game over and name entry.
 
-<p align="center"><img src="docs/report/diagrams/states.png" width="90%" alt="Figure 40. Screens and game states."></p>
+<p align="center"><img src="docs/report/diagrams/states.png" width="90%" alt="Figure 38. Screens and game states."></p>
 
-<p align="center"><em>Figure 40. Screens and game states.</em></p>
+<p align="center"><em>Figure 38. Screens and game states.</em></p>
 
 - Each transition is labelled with the event that causes it and, where needed, a guard in square brackets. **Start [rules valid]** has a guard because `RuleEngine` throws `InvalidRuleException` for a duplicate rule. The game then stays in the rule builder and shows the error.
 - The **Game screen** is a composite state, because Playing, Paused, Game over and Name entry all belong to the same `GameScreen` object. Inside it they are stored in the private fields `paused`, `gameOver` and `enteringName`.
@@ -1292,33 +1294,33 @@ The state diagram shows how the player moves between the screens and, inside the
 
 The remaining diagrams summarize the structures already discussed. Abstract classes and interfaces are marked with the stereotypes «abstract» and «interface», and their names are in italics. A solid line with a hollow triangle means `extends`, a dashed line with a hollow triangle means `implements`, and a filled diamond means the class at the diamond end **has** the other one (composition).
 
-<p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 41. Entity cluster: inheritance."></p>
+<p align="center"><img src="docs/report/diagrams/entities.png" width="90%" alt="Figure 39. Entity cluster: inheritance."></p>
 
-<p align="center"><em>Figure 41. Entity cluster: inheritance.</em></p>
+<p align="center"><em>Figure 39. Entity cluster: inheritance.</em></p>
 
 Every object on screen extends Entity. Alien and Projectile are abstract middle levels, because they hold the code that all aliens or all bolts share. PiercingProjectile extends PlayerProjectile, which gives three levels of inheritance.
 
-<p align="center"><img src="docs/report/diagrams/interfaces.png" width="90%" alt="Figure 42. Entity cluster: interfaces and multityping."></p>
+<p align="center"><img src="docs/report/diagrams/interfaces.png" width="90%" alt="Figure 40. Entity cluster: interfaces and multityping."></p>
 
-<p align="center"><em>Figure 42. Entity cluster: interfaces and multityping.</em></p>
+<p align="center"><em>Figure 40. Entity cluster: interfaces and multityping.</em></p>
 
 The interfaces describe abilities, not families. An Alien is at the same time Movable, Destructible and Shooter, while Earth is only Destructible. Small interfaces let a class take only the abilities it really has.
 
-<p align="center"><img src="docs/report/diagrams/composition.png" width="90%" alt="Figure 43. Composition around the spaceship."></p>
+<p align="center"><img src="docs/report/diagrams/composition.png" width="90%" alt="Figure 41. Composition around the spaceship."></p>
 
-<p align="center"><em>Figure 43. Composition around the spaceship.</em></p>
+<p align="center"><em>Figure 41. Composition around the spaceship.</em></p>
 
 The Spaceship is built from parts that can be exchanged at run time: one of three weapons, a shield, its own list of bolts and one timed upgrade. Each part has its own hierarchy, so a new weapon or power-up is a new class and Spaceship does not change.
 
-<p align="center"><img src="docs/report/diagrams/rules.png" width="90%" alt="Figure 44. Rule system."></p>
+<p align="center"><img src="docs/report/diagrams/rules.png" width="90%" alt="Figure 42. Rule system."></p>
 
-<p align="center"><em>Figure 44. Rule system.</em></p>
+<p align="center"><em>Figure 42. Rule system.</em></p>
 
 A Rule has one Trigger and one Effect, and the RuleEngine has a list of rules. Triggers read only the read-only `GameState`, and effects change the game only through `GameContext`. New triggers and effects are added as new classes that implement the two interfaces (Open/Closed principle).
 
-<p align="center"><img src="docs/report/diagrams/exceptions.png" width="90%" alt="Figure 45. Exception cluster."></p>
+<p align="center"><img src="docs/report/diagrams/exceptions.png" width="90%" alt="Figure 43. Exception cluster."></p>
 
-<p align="center"><em>Figure 45. Exception cluster.</em></p>
+<p align="center"><em>Figure 43. Exception cluster.</em></p>
 
 Both of our exceptions extend `GameException`, which extends Java’s `Exception`, so they are checked. The dashed arrows show which class throws each one: `ResourceLoader` when an image or sound cannot be loaded, and `RuleEngine` when a rule is invalid.
 
@@ -1361,4 +1363,4 @@ The game must be started from the project folder because images, music and the h
 
 Hold the Orbit shows how the main object-oriented principles fit together in one complete program. Information hiding and encapsulation keep every object in a valid state. Inheritance and abstraction remove duplicated code across the entity hierarchy, while composition lets the ship change weapons and shields during play. The four kinds of polymorphism, together with small interfaces and multityping, let the game loop, the collision code and the rule engine work with any current or future type. Our own checked exceptions make errors visible and handled, and the rule builder follows the Open/Closed principle, so it can grow by adding classes instead of editing existing ones.
 
-Building the game this way made the later features (Earth health, the kamikaze alien, the piercing laser and the timed freeze rule) small additions instead of rewrites. As future work we would report file errors to the player, add sound effects through the same `SoundManager`, and add automated unit tests for the rule engine and collision code.
+Building the game this way made the later features (Earth health, the kamikaze alien, the piercing laser and the timed freeze rule) small additions instead of rewrites. As future work we would show file errors inside the game window instead of only on the error output, add sound effects through the same `SoundManager`, and add automated unit tests for the rule engine and collision code.
