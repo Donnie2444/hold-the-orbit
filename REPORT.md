@@ -498,7 +498,7 @@ Constructors can be overloaded in the same way. `GameException` has two construc
 
 Coercion is an automatic conversion of a value from one type to another so that an operation can work. In `Alien.getHealthRatio()` the integer health is converted to `double` before the division, so the result is a fraction such as 0.33 and not the integer 0. `ArmoredAlien` uses that fraction to pick the right damaged picture, and the result is converted back to `int` to use it as an array index.
 
-`src/holdtheorbit/entities/Alien.java` (lines 161–166)
+`src/holdtheorbit/entities/Alien.java` (lines 160–165)
 
 ```java
     protected double getHealthRatio() { return (double) health / maxHealth; }
@@ -967,7 +967,7 @@ If reading or writing fails, the `IOException` is caught and a short message is 
 
 `SoundManager` plays the background music in a loop with the Java Sound API (`AudioSystem` and `Clip`). Every step that can fail is protected, and each kind of failure gets its own message: a missing file, an unsupported format, or no audio device at all.
 
-`src/holdtheorbit/audio/SoundManager.java` (lines 16–36)
+`src/holdtheorbit/audio/SoundManager.java` (lines 16–35)
 
 ```java
     public void playMusicLoop(String path) {
@@ -987,7 +987,6 @@ If reading or writing fails, the `IOException` is caught and a short message is 
         } catch (IOException e) {
             System.err.println("MUSIC: couldn't read file: " + e.getMessage());
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException e) {
-            // No sound device (e.g. WSL or a headless machine): play without music.
             System.err.println("MUSIC: no audio device, playing without sound: " + e.getMessage());
             musicClip = null;
         }
@@ -1009,15 +1008,11 @@ The multi-catch clause on line 32 groups three exceptions that need the same rea
 
 `GameLoop` implements `Runnable` and runs on its own thread named “GameLoop”, separate from the Swing event thread that handles drawing and the keyboard. It uses a **fixed time step**: the game logic always advances in steps of exactly 1/60 of a second of real time. If drawing is slow and one frame takes longer, the loop runs the missed logic steps (at most five) before drawing again, so aliens and bolts keep the same real speed on fast and slow computers.
 
-`src/holdtheorbit/core/GameLoop.java` (lines 29–67)
+`src/holdtheorbit/core/GameLoop.java` (lines 29–63)
 
 ```java
     @Override
     public void run() {
-        // Fixed time step: the game logic always advances in steps of exactly
-        // 1/60 s of REAL time. If drawing is slow (e.g. WSL) and a frame took
-        // longer, we run the missed steps before drawing again, so aliens and
-        // bullets keep the same real speed instead of moving in slow motion.
         final long frameTimeNanos = 1_000_000_000L / targetFps;
         final int maxCatchUpSteps = 5;
         long previous = System.nanoTime();
@@ -1034,7 +1029,7 @@ The multi-catch clause on line 32 groups three exceptions that need the same rea
                 steps++;
             }
             if (steps == maxCatchUpSteps) {
-                lag = 0; // far behind (e.g. window dragged): don't race to catch up
+                lag = 0;
             }
             panel.repaint();
 
@@ -1091,12 +1086,11 @@ Visual feedback was added to make the game easier to read: aliens flash white fo
 
 The project uses no external libraries, so instead of a test framework we wrote a small one ourselves in the folder `test/`. The abstract class `TestCase` holds the shared logic: it runs a test, counts the checks and collects the failures. Each test group is a subclass that only implements `getName()` and `run()`. This is the same **Template Method** idea used in the game: the parent controls the steps and each child fills in the details. `TestRunner` keeps all groups in one array of type `TestCase` and calls `execute()` on each of them, which is inclusion polymorphism again.
 
-`test/holdtheorbit/tests/RuleTest.java` (lines 9–49)
+`test/holdtheorbit/tests/RuleTest.java` (lines 9–48)
 
 ```java
 public class RuleTest extends TestCase {
 
-    /** Test double: an Effect that only counts how often it was applied. */
     private static class CountingEffect implements Effect {
         private int applied;
 

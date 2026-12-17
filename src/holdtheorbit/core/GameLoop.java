@@ -28,10 +28,6 @@ public class GameLoop implements Runnable {
 
     @Override
     public void run() {
-        // Fixed time step: the game logic always advances in steps of exactly
-        // 1/60 s of REAL time. If drawing is slow (e.g. WSL) and a frame took
-        // longer, we run the missed steps before drawing again, so aliens and
-        // bullets keep the same real speed instead of moving in slow motion.
         final long frameTimeNanos = 1_000_000_000L / targetFps;
         final int maxCatchUpSteps = 5;
         long previous = System.nanoTime();
@@ -48,7 +44,7 @@ public class GameLoop implements Runnable {
                 steps++;
             }
             if (steps == maxCatchUpSteps) {
-                lag = 0; // far behind (e.g. window dragged): don't race to catch up
+                lag = 0;
             }
             panel.repaint();
 

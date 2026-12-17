@@ -30,7 +30,6 @@ public class SoundManager {
         } catch (IOException e) {
             System.err.println("MUSIC: couldn't read file: " + e.getMessage());
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException e) {
-            // No sound device (e.g. WSL or a headless machine): play without music.
             System.err.println("MUSIC: no audio device, playing without sound: " + e.getMessage());
             musicClip = null;
         }

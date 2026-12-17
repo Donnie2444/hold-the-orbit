@@ -3,10 +3,6 @@ package holdtheorbit.tests;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Base class of every test group. A subclass writes its checks in run();
- * the runner collects the failures. No external test library is needed.
- */
 public abstract class TestCase {
 
     private final List<String> failures = new ArrayList<>();

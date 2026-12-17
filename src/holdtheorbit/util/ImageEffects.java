@@ -12,10 +12,6 @@ public final class ImageEffects {
     private ImageEffects() {
     }
 
-    /**
-     * A pure-white copy of a sprite with the same shape (alpha kept), used for
-     * the short hit flash. Each sprite frame is converted once and cached.
-     */
     public static synchronized BufferedImage whiteSilhouette(BufferedImage source) {
         BufferedImage cached = WHITE_CACHE.get(source);
         if (cached != null) {

@@ -19,11 +19,6 @@ public class ScreenFactory {
         this.background = scaleOnce(background, width, height);
     }
 
-    /**
-     * The background file is bigger than the screen. Scaling it every frame is
-     * slow on machines without graphics acceleration (e.g. WSL), so we scale it
-     * once here and every screen draws the ready-made copy.
-     */
     private static BufferedImage scaleOnce(BufferedImage src, int width, int height) {
         if (src == null || (src.getWidth() == width && src.getHeight() == height)) {
             return src;

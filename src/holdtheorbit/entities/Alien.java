@@ -134,7 +134,6 @@ public abstract class Alien extends Entity implements Movable, Destructible, Sho
         }
     }
 
-    /** True for a moment after a hit, while the alien flashes white. */
     public boolean isFlashing() { return System.nanoTime() < flashUntil; }
 
     

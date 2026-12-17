@@ -2,10 +2,6 @@ package holdtheorbit.tests;
 
 import java.util.List;
 
-/**
- * Runs all unit tests and prints one line per test group.
- * Exit code 0 means every check passed.
- */
 public final class TestRunner {
 
     private TestRunner() {

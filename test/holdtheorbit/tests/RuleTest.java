@@ -8,7 +8,6 @@ import holdtheorbit.rules.triggers.LowHealthTrigger;
 
 public class RuleTest extends TestCase {
 
-    /** Test double: an Effect that only counts how often it was applied. */
     private static class CountingEffect implements Effect {
         private int applied;
 

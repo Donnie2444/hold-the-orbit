@@ -20,11 +20,6 @@ public class GamePanel extends JPanel implements KeyListener {
     private final int height;
     private final ScreenManager screens;
 
-    /**
-     * The game always thinks in a fixed 1280 x 720 world. The window can be
-     * smaller (a small or scaled laptop screen) or bigger (maximised), so the
-     * panel scales that world to fit and keeps the picture's shape.
-     */
     public GamePanel(int width, int height, ScreenManager screens) {
         this(width, height, width, height, screens);
     }
@@ -65,8 +60,6 @@ public class GamePanel extends JPanel implements KeyListener {
         g2.clipRect(0, 0, width, height);
         screens.render(g2);
         g2.setTransform(original);
-        // On Linux (and WSL) drawing commands are buffered; flush them every
-        // frame, otherwise the game stutters.
         Toolkit.getDefaultToolkit().sync();
     }
 
