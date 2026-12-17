@@ -343,8 +343,6 @@ public class GameScreen extends Screen {
 
     @Override
     public void render(Graphics2D g) {
-        // Screen shake: for a moment after Earth is hit, draw the world a few
-        // pixels off in a random direction. The HUD stays still.
         long shakeLeft = shakeUntil - System.nanoTime();
         int dx = 0;
         int dy = 0;

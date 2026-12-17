@@ -17,7 +17,7 @@ public class SoundManager {
         try {
             File file = new File(path);
             if (!file.exists()) {
-                System.out.println("MUSIC: not found " + file.getAbsolutePath());
+                System.err.println("MUSIC: not found " + file.getAbsolutePath());
                 return;
             }
             AudioInputStream stream = AudioSystem.getAudioInputStream(file);
@@ -26,12 +26,11 @@ public class SoundManager {
             musicClip.loop(Clip.LOOP_CONTINUOUSLY);
             musicClip.start();
         } catch (UnsupportedAudioFileException e) {
-            System.out.println("MUSIC: unsupported format (WAV only): " + e.getMessage());
+            System.err.println("MUSIC: unsupported format (WAV only): " + e.getMessage());
         } catch (IOException e) {
-            System.out.println("MUSIC: couldn't read file: " + e.getMessage());
+            System.err.println("MUSIC: couldn't read file: " + e.getMessage());
         } catch (LineUnavailableException | IllegalArgumentException | SecurityException e) {
-            // No sound device (e.g. WSL or a headless machine): play without music.
-            System.out.println("MUSIC: no audio device, playing without sound: " + e.getMessage());
+            System.err.println("MUSIC: no audio device, playing without sound: " + e.getMessage());
             musicClip = null;
         }
     }
@@ -54,6 +53,7 @@ public class SoundManager {
             float db = min + (max - min) * level;
             gain.setValue(db);
         } catch (IllegalArgumentException e) {
+            System.err.println("MUSIC: volume control not supported, keeping the default volume");
         }
     }
 }

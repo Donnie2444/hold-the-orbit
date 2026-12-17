@@ -14,7 +14,7 @@ public class Main {
             Game game = new Game(background);
             game.start();
         } catch (AssetLoadException e) {
-            System.out.println("Failed to load game assets: " + e.getMessage());
+            System.err.println("Failed to load game assets: " + e.getMessage());
         }
     }
 }

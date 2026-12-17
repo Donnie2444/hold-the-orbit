@@ -41,6 +41,7 @@ public class HighScoreStore {
                 }
             }
         } catch (IOException e) {
+            System.err.println("High scores could not be read: " + e.getMessage());
         }
         sortAndTrim();
     }
@@ -52,6 +53,7 @@ public class HighScoreStore {
                 writer.newLine();
             }
         } catch (IOException e) {
+            System.err.println("High scores could not be saved: " + e.getMessage());
         }
     }
 

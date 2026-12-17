@@ -28,9 +28,6 @@ public class Game {
         sound.playMusicLoop("resources/sounds/music.wav");
         sound.setVolume(0.7f);
 
-        // Shrink the window if the screen is too small for 1280 x 720 (for
-        // example a laptop with 125-150 % scaling, or WSL). Room is left for
-        // the title bar so the whole game stays visible.
         Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment()
                                               .getMaximumWindowBounds();
         double fit = Math.min(1.0, Math.min((usable.width - 20) / (double) WIDTH,
